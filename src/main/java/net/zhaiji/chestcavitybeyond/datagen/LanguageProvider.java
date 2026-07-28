@@ -674,7 +674,8 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addAttributeDescription(
             InitAttribute.PHOTOSYNTHESIS,
             "Restores food level and saturation over time in daylight with sky visibility",
-            "Each trigger +1 food level, or +1 saturation when food level is full"
+            "Each trigger +1 food level, or +1 saturation when food level is full",
+            "Each trigger also restores 1 HP"
         );
         addAttributeDescription(
             InitAttribute.LAUNCH,
@@ -1593,7 +1594,8 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addAttributeDescription(
             InitAttribute.PHOTOSYNTHESIS,
             "在白天且能看见天空时，随时间恢复饥饿值和饱和度",
-            "每次触发 +1 饥饿值，当饥饿值满时 +1 饱和度"
+            "每次触发+1饥饿值，当饥饿值满时+1饱和度",
+            "每次触发同时恢复1点生命值"
         );
         addAttributeDescription(
             InitAttribute.LAUNCH,

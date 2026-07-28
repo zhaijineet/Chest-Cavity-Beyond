@@ -159,6 +159,7 @@ public class MixinUtil {
                 } else {
                     foodData.add(0, 1);
                 }
+                player.heal(1.0F);
             }
             iFoodData.setPhotosynthesisTimer(photosynthesisTimer);
         }

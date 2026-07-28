@@ -52,7 +52,7 @@ public class GoalSkillUtil {
                 }
                 return OrganSkillUtil.randomTeleport(entity, ender);
             })
-            .entityFilter(mob -> !(mob instanceof EnderMan))
+            .entityFilter(mob -> !(mob instanceof EnderMan) && !(mob instanceof Shulker))
             .build();
     }
 

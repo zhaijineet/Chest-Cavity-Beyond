@@ -106,6 +106,7 @@
   "attribute.chestcavitybeyond.photosynthesis": "Photosynthesis",
   "attribute.chestcavitybeyond.photosynthesis.description.0": "Restores food level and saturation over time in daylight with sky visibility",
   "attribute.chestcavitybeyond.photosynthesis.description.1": "Each trigger +1 food level, or +1 saturation when food level is full",
+  "attribute.chestcavitybeyond.photosynthesis.description.2": "Each trigger also restores 1 HP",
   "attribute.chestcavitybeyond.photosynthesis.value_effect": "Interval %ss",
   "attribute.chestcavitybeyond.projectile_dodge": "Projectile Dodge",
   "attribute.chestcavitybeyond.projectile_dodge.description.0": "Requires Ender attribute > 0 to activate",
