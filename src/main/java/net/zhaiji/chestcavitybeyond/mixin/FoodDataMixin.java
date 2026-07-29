@@ -39,11 +39,6 @@ public abstract class FoodDataMixin implements IFoodData {
      */
     @Unique
     private ItemStack food = ItemStack.EMPTY;
-    /**
-     * 光合作用计时器
-     */
-    @Unique
-    private double photosynthesisTimer;
 
     @Shadow
     public abstract void add(int foodLevel, float saturationLevel);
@@ -73,17 +68,6 @@ public abstract class FoodDataMixin implements IFoodData {
     @Override
     public void setPlayer(Player player) {
         this.player = player;
-    }
-
-    /**
-     * 根据{@link InitAttribute#PHOTOSYNTHESIS}属性，新增在白天可以进行光合作用增加饥饿值和饱食度
-     */
-    @Inject(
-        method = "tick",
-        at = @At("HEAD")
-    )
-    public void chestCavityBeyond$tick(Player player, CallbackInfo ci) {
-        MixinUtil.tickPhotosynthesis((FoodData) (Object) this, player);
     }
 
     @Unique
@@ -137,12 +121,6 @@ public abstract class FoodDataMixin implements IFoodData {
         return MixinUtil.modifyMetabolismThreshold(original, getChestCavityData());
     }
 
-    @Unique
-    @Override
-    public double getPhotosynthesisTimer() {
-        return photosynthesisTimer;
-    }
-
     /**
      * 饱和回血阈值到1后，将可安全支付的溢出倍率转为单次回血量
      */
@@ -165,12 +143,6 @@ public abstract class FoodDataMixin implements IFoodData {
             getChestCavityData(),
             10
         );
-    }
-
-    @Unique
-    @Override
-    public void setPhotosynthesisTimer(double photosynthesisTimer) {
-        this.photosynthesisTimer = photosynthesisTimer;
     }
 
     /**

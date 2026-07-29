@@ -34,18 +34,4 @@ public interface IFoodData {
      * @return 食物
      */
     ItemStack getFood();
-
-    /**
-     * 获取 photosynthesisTimer
-     *
-     * @return photosynthesisTimer
-     */
-    double getPhotosynthesisTimer();
-
-    /**
-     * 设置 photosynthesisTimer
-     *
-     * @param photosynthesisTimer photosynthesisTimer
-     */
-    void setPhotosynthesisTimer(double photosynthesisTimer);
 }

@@ -17,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -130,39 +129,6 @@ public class MixinUtil {
             originalFoodProperties.usingConvertsTo(),
             originalFoodProperties.effects()
         );
-    }
-
-    /**
-     * 处理光合作用逻辑
-     * <p>
-     * 通过 {@link IFoodData} 接口访问 FoodData 内部字段和缓存
-     * </p>
-     *
-     * @param foodData 食物数据
-     * @param player   玩家
-     */
-    public static void tickPhotosynthesis(FoodData foodData, Player player) {
-        IFoodData iFoodData = (IFoodData) foodData;
-        ChestCavityData data = ChestCavityUtil.getData(iFoodData.getPlayer());
-        int foodLevel = foodData.getFoodLevel();
-
-        double photosynthesis = data.getCurrentValue(InitAttribute.PHOTOSYNTHESIS);
-        Level level = player.level();
-        // 白天且能看见天空时
-        if (photosynthesis > 0 && level.isDay() && level.canSeeSky(player.blockPosition())) {
-            double photosynthesisTimer = iFoodData.getPhotosynthesisTimer();
-            photosynthesisTimer += photosynthesis;
-            if (photosynthesisTimer >= 800) {
-                photosynthesisTimer = 0;
-                if (foodLevel < 20) {
-                    foodData.add(1, 0);
-                } else {
-                    foodData.add(0, 1);
-                }
-                player.heal(1.0F);
-            }
-            iFoodData.setPhotosynthesisTimer(photosynthesisTimer);
-        }
     }
 
     /**

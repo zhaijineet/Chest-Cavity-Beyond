@@ -16,9 +16,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -101,6 +103,11 @@ public class ChestCavityData extends ItemStackHandler {
      * </P>
      */
     private int filtrationTickOffset;
+
+    /**
+     * 光合作用计时器
+     */
+    private double photosynthesisTimer;
 
     /**
      * 器官变更计数
@@ -714,6 +721,7 @@ public class ChestCavityData extends ItemStackHandler {
         if (!owner.level().isClientSide()) {
             applyHealth();
             applyFiltration();
+            applyPhotosynthesis();
             for (int i = 0; i < getSlots(); i++) {
                 ItemStack stack = stacks.get(i);
                 ChestCavityUtil.organTick(this, i, stack);
@@ -895,6 +903,29 @@ public class ChestCavityData extends ItemStackHandler {
         if (filtration < 0 && owner.tickCount % filtrationPeriod == filtrationTickOffset && !(owner instanceof Player player && player.getAbilities().invulnerable)) {
             int amplifier = Math.max(0, (int) Math.floor(-filtration / 2));
             owner.addEffect(new MobEffectInstance(MobEffects.POISON, (int) (30 * MathUtil.getInverseScale(filtration)), amplifier));
+        }
+    }
+
+    /**
+     * 在白天且能看见天空时，随时间恢复饥饿值、饱和度（仅玩家）和生命值
+     */
+    private void applyPhotosynthesis() {
+        double photosynthesis = getCurrentValue(InitAttribute.PHOTOSYNTHESIS);
+        if (photosynthesis <= 0) return;
+        Level level = owner.level();
+        if (!level.isDay() || !level.canSeeSky(owner.blockPosition())) return;
+        photosynthesisTimer += photosynthesis;
+        if (photosynthesisTimer >= 800) {
+            photosynthesisTimer = 0;
+            if (owner instanceof Player player) {
+                FoodData foodData = player.getFoodData();
+                if (foodData.getFoodLevel() < 20) {
+                    foodData.add(1, 0);
+                } else {
+                    foodData.add(0, 1);
+                }
+            }
+            owner.heal(1.0F);
         }
     }
 
