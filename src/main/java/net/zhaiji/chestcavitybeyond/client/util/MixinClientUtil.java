@@ -9,15 +9,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.client.manager.ClientJukeboxManager;
+import net.zhaiji.chestcavitybeyond.client.sound.PortableJukeboxSoundInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 
 import java.util.List;
 
 /**
- * Mixin 客户端业务逻辑工具类
- * <p>
  * 从客户端 Mixin 中提取的业务逻辑，与服务端代码分离避免类加载崩溃
- * </p>
  */
 public class MixinClientUtil {
     /**
@@ -60,5 +59,12 @@ public class MixinClientUtil {
             );
             poseStack.popPose();
         }
+    }
+
+    /**
+     * 判断指定实体附近是否有正在发声的便携唱片机。
+     */
+    public static boolean hasAudiblePortableJukeboxNearby(LivingEntity entity) {
+        return ClientJukeboxManager.hasAudibleInstanceNearby(entity, PortableJukeboxSoundInstance.PARROT_NOTIFY_RANGE);
     }
 }

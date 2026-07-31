@@ -3,6 +3,7 @@ package net.zhaiji.chestcavitybeyond.event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.compat.CompatManager;
 import net.zhaiji.chestcavitybeyond.compat.appleskin.AppleSkinCompat;
 import net.zhaiji.chestcavitybeyond.datagen.DataGenHandler;
@@ -20,6 +21,7 @@ public class CommonEventManager {
     public static void modBusListener(IEventBus modBus) {
         modBus.addListener(DataGenHandler::handlerGatherDataEvent);
         modBus.addListener(ChestCavityBeyondConfig::handlerModConfigEvent);
+        modBus.addListener(ChestCavityBeyondServerConfig::handlerModConfigEvent);
         modBus.addListener(CommonEventHandler::handlerRegisterCapabilitiesEvent);
         modBus.addListener(CommonEventHandler::handlerFMLCommonSetupEvent);
         modBus.addListener(CommonEventHandler::handlerFMLLoadCompleteEvent);
@@ -29,6 +31,8 @@ public class CommonEventManager {
 
     public static void gameBusListener(IEventBus gameBus) {
         gameBus.addListener(CommonEventHandler::handlerEntityJoinLevelEvent);
+        gameBus.addListener(CommonEventHandler::handlerServerStartedEvent);
+        gameBus.addListener(CommonEventHandler::handlerPlayerEvent$PlayerLoggedInEvent);
         gameBus.addListener(CommonEventHandler::handlerPlayerEvent$PlayerRespawnEvent);
         gameBus.addListener(CommonEventHandler::handlerPlayerInteractEvent$EntityInteractSpecific);
         gameBus.addListener(CommonEventHandler::handlerPlayerInteractEvent$EntityInteract);

@@ -1,24 +1,63 @@
 package net.zhaiji.chestcavitybeyond.network.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
 import net.zhaiji.chestcavitybeyond.api.client.task.GuardianLaserRenderTask;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.client.manager.ClientJukeboxManager;
+import net.zhaiji.chestcavitybeyond.client.sound.PortableJukeboxSoundInstance;
 import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
+import net.zhaiji.chestcavitybeyond.manager.JukeboxSongEffectManager;
 import net.zhaiji.chestcavitybeyond.network.client.packet.AddGuardianLaserRenderTaskPacket;
 import net.zhaiji.chestcavitybeyond.network.client.packet.ChestOpenerMessagePacket;
+import net.zhaiji.chestcavitybeyond.network.client.packet.PlayJukeboxSongPacket;
+import net.zhaiji.chestcavitybeyond.network.client.packet.StopJukeboxSongPacket;
 import net.zhaiji.chestcavitybeyond.network.client.packet.SyncChestCavityFlagsPacket;
 import net.zhaiji.chestcavitybeyond.network.client.packet.SyncOrganSlotPacket;
+import net.zhaiji.chestcavitybeyond.network.client.packet.SyncWorldSeedPacket;
 import net.zhaiji.chestcavitybeyond.network.client.packet.UnopenableChestCavityMessagePacket;
 import net.zhaiji.chestcavitybeyond.network.common.packet.SyncSelectedSlotPacket;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 
 public class ClientPacketHandler {
+    public static void handlerSyncWorldSeedPacket(SyncWorldSeedPacket packet) {
+        JukeboxSongEffectManager.setSeed(packet.seed());
+    }
+
+    public static void handlerStopJukeboxSongPacket(StopJukeboxSongPacket packet) {
+        ClientJukeboxManager.stop(packet.entityId(), packet.slot());
+    }
+
+    public static void handlerPlayJukeboxSongPacket(Player player, PlayJukeboxSongPacket packet) {
+        Level level = player.level();
+        Registry<JukeboxSong> registry = level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG);
+        if (!(registry.byId(packet.songId()) instanceof JukeboxSong song)) return;
+        registry.getResourceKey(song).ifPresent(songKey -> {
+            // 未追踪宿主时仍创建实例，由音效自身惰性解析宿主并继续计时。
+            ClientJukeboxManager.play(
+                new PortableJukeboxSoundInstance(
+                    song.soundEvent().value(),
+                    packet.entityId(),
+                    packet.slot(),
+                    songKey,
+                    packet.totalTicks()
+                )
+            );
+
+            if (packet.entityId() == player.getId()) {
+                Minecraft.getInstance().gui.setNowPlaying(song.description());
+            }
+        });
+    }
+
     public static void handlerAddGuardianLaserRenderTaskPacket(Player player, AddGuardianLaserRenderTaskPacket packet) {
         Level level = player.level();
         if (

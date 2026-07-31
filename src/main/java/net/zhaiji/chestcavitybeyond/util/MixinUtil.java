@@ -18,9 +18,11 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +34,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDrownEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
 import net.zhaiji.chestcavitybeyond.mixinapi.IFoodData;
 import net.zhaiji.chestcavitybeyond.mixinapi.IMobEffectInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
@@ -578,5 +581,17 @@ public class MixinUtil {
      */
     public static boolean shouldHideFireOverlay(Player player) {
         return player.getAttributeValue(InitAttribute.FIRE_RESISTANCE) >= ChestCavityBeyondConfig.fireImmunityFire;
+    }
+
+    /**
+     * 判断指定半径内是否有非静音播放便携唱片机的宿主。
+     */
+    public static boolean hasPortableJukeboxPlayingAloudNearby(LivingEntity entity, double radius) {
+        Level level = entity.level();
+        AABB searchBox = new AABB(entity.blockPosition()).inflate(radius);
+        for (LivingEntity owner : level.getEntitiesOfClass(LivingEntity.class, searchBox)) {
+            if (PortableJukeboxItem.isPlayingAloud(owner)) return true;
+        }
+        return false;
     }
 }

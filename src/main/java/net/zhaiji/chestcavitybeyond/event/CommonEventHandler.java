@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
@@ -36,6 +37,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
 import net.zhaiji.chestcavitybeyond.api.TargetResolver;
@@ -53,6 +55,7 @@ import net.zhaiji.chestcavitybeyond.manager.AttributeDisplayManager;
 import net.zhaiji.chestcavitybeyond.manager.CapabilityManager;
 import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
 import net.zhaiji.chestcavitybeyond.manager.ItemTagManager;
+import net.zhaiji.chestcavitybeyond.manager.JukeboxSongEffectManager;
 import net.zhaiji.chestcavitybeyond.manager.OrganManager;
 import net.zhaiji.chestcavitybeyond.mixinapi.IMobEffectInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttachmentType;
@@ -111,6 +114,16 @@ public class CommonEventHandler {
 
         ModLoader.postEvent(new OrganRegisterEvent());
         ModLoader.postEvent(new OrganRegisterCompletedEvent());
+    }
+
+    // 服务器启动时建立确定性的唱片效果映射。
+    public static void handlerServerStartedEvent(ServerStartedEvent event) {
+        JukeboxSongEffectManager.setSeed(BiomeManager.obfuscateSeed(event.getServer().overworld().getSeed()));
+    }
+
+    // 玩家登入时同步映射种子。
+    public static void handlerPlayerEvent$PlayerLoggedInEvent(PlayerEvent.PlayerLoggedInEvent event) {
+        JukeboxSongEffectManager.sendPlayerSeed(event.getEntity());
     }
 
     /**

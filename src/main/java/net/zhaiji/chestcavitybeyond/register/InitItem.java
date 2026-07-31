@@ -10,13 +10,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.BundleContents;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 import net.zhaiji.chestcavitybeyond.item.BiologicalAnalyzerItem;
 import net.zhaiji.chestcavitybeyond.item.ChestOpenerItem;
-import net.zhaiji.chestcavitybeyond.manager.OrganDynamicTooltips;
+import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
+import net.zhaiji.chestcavitybeyond.manager.DynamicTooltipsManager;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 import net.zhaiji.chestcavitybeyond.util.GoalSkillUtil;
 import net.zhaiji.chestcavitybeyond.util.OrganInteractUtil;
@@ -1100,7 +1102,7 @@ public class InitItem {
             .addValueAttribute(InitAttribute.FURNACE_POWER, 1)
             .cooldown(20)
             .skill(PlayerSkillUtil::furnacePower)
-            .tooltip(OrganDynamicTooltips.INNER_FURNACE_TOOLTIP)
+            .tooltip(DynamicTooltipsManager.INNER_FURNACE_TOOLTIP)
             .build()
     );
 
@@ -1769,6 +1771,20 @@ public class InitItem {
             .cooldown(10 * 20)
             .skill(PlayerSkillUtil::purgeEffects)
             .goalSkill(GoalSkillUtil.bewitchedLiverGoalSkill())
+            .build()
+    );
+
+    public static final Supplier<Item> PORTABLE_JUKEBOX = ITEM.register(
+        "portable_jukebox",
+        () -> Organ.builder(PortableJukeboxItem::new)
+            .properties(properties -> properties.component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY))
+            .addValueAttribute(InitAttribute.NERVES, 2)
+            .addValueAttribute(InitAttribute.DEFENSE, 1)
+            .cooldown(OrganSkillUtil::portableJukeboxCooldownTicks)
+            .skill(PlayerSkillUtil::portableJukebox)
+            .goalSkill(GoalSkillUtil.portableJukeboxGoalSkill())
+            .removed(OrganSkillUtil::stopPortableJukebox)
+            .tooltip(DynamicTooltipsManager.PORTABLE_JUKEBOX_TOOLTIP)
             .build()
     );
 }

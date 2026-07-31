@@ -1,10 +1,14 @@
 package net.zhaiji.chestcavitybeyond.util;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,24 +23,33 @@ import net.minecraft.world.entity.projectile.WitherSkull;
 import net.minecraft.world.entity.projectile.windcharge.WindCharge;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.task.BlazeFireballTask;
 import net.zhaiji.chestcavitybeyond.api.task.GuardianLaserTask;
+import net.zhaiji.chestcavitybeyond.api.task.PortableJukeboxTask;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.entity.ThrownCobweb;
+import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
+import net.zhaiji.chestcavitybeyond.manager.JukeboxSongEffectManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 器官技能底层逻辑工具方法
  */
 public class OrganSkillUtil {
+    // 对齐原版唱片结尾余量，避免播放任务提前结束。
+    private static final int SONG_END_PADDING_TICKS = 20;
+
     /**
      * 获取用于计算发射点偏移的有效眼高（含保底下限）。
      *
@@ -457,6 +470,74 @@ public class OrganSkillUtil {
      */
     public static boolean guardianLaser(LivingEntity entity, LivingEntity target, boolean elder) {
         ChestCavityUtil.getData(entity).addTask(new GuardianLaserTask(target, elder));
+        return true;
+    }
+
+    /**
+     * 便携唱片机播放指定音乐的实际总时长，等于音乐时长加上尾部余量
+     */
+    public static int portableJukeboxTotalTicks(Holder<JukeboxSong> song) {
+        return song.value().lengthInTicks() + SONG_END_PADDING_TICKS;
+    }
+
+    /**
+     * 便携唱片机的实际播放总时长，与服务端任务时长一致，未装唱片时为 0
+     */
+    public static int portableJukeboxTotalTicks(ChestCavitySlotContext context) {
+        return PortableJukeboxItem.getSong(context.entity().level().registryAccess(), context.stack())
+            .map(OrganSkillUtil::portableJukeboxTotalTicks)
+            .orElse(0);
+    }
+
+    /**
+     * 返回不含尾部余量的唱片音乐时长，供工具提示使用。
+     */
+    public static int portableJukeboxSongTicks(ChestCavitySlotContext context) {
+        return PortableJukeboxItem.getSong(context.entity().level().registryAccess(), context.stack())
+            .map(song -> song.value().lengthInTicks())
+            .orElse(0);
+    }
+
+    /**
+     * 便携唱片机冷却，玩家可随时换曲所以固定为短冷却，其他生物按整段播放时长限制
+     */
+    public static int portableJukeboxCooldownTicks(ChestCavitySlotContext context) {
+        if (context.entity() instanceof Player) return 20;
+        return portableJukeboxTotalTicks(context);
+    }
+
+    /**
+     * 停止指定槽位的播放并返回是否移除了任务。
+     */
+    public static boolean stopPortableJukebox(ChestCavitySlotContext context) {
+        return context.data().removeTaskIf(
+            task -> task instanceof PortableJukeboxTask jukeboxTask && jukeboxTask.getSlot() == context.index()
+        );
+    }
+
+    /**
+     * 启动指定槽位的播放，缺少唱片或种子时返回 false。
+     */
+    public static boolean playPortableJukebox(ChestCavitySlotContext context) {
+        HolderLookup.Provider registries = context.entity().level().registryAccess();
+        Optional<Holder<JukeboxSong>> song = PortableJukeboxItem.getSong(registries, context.stack());
+        if (song.isEmpty()) return false;
+        Optional<ResourceKey<JukeboxSong>> songKey = song.get().unwrapKey();
+        if (songKey.isEmpty()) return false;
+        // 种子未就绪时映射无法计算，等下次触发再播放
+        if (!JukeboxSongEffectManager.isSeedInitialized()) return false;
+        Holder<MobEffect> effect = JukeboxSongEffectManager.getEffect(registries, songKey.get()).orElse(null);
+
+        stopPortableJukebox(context);
+        context.data().addTask(
+            new PortableJukeboxTask(
+                context.data(),
+                context.index(),
+                songKey.get(),
+                effect,
+                portableJukeboxTotalTicks(song.get())
+            )
+        );
         return true;
     }
 }

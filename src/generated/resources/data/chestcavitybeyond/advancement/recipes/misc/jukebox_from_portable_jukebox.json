@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_portable_jukebox": {
+      "conditions": {
+        "items": [
+          {
+            "items": "chestcavitybeyond:portable_jukebox"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "chestcavitybeyond:jukebox_from_portable_jukebox"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_portable_jukebox"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "chestcavitybeyond:jukebox_from_portable_jukebox"
+    ]
+  }
+}

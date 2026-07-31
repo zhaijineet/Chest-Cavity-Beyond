@@ -137,5 +137,15 @@ public class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ItemTagManager.IRON), RecipeCategory.MISC, Items.IRON_INGOT, 0.1F, 200)
                 .unlockedBy("has_iron_organ", has(ItemTagManager.IRON))
                 .save(recipeOutput, ChestCavityBeyond.of("iron_organ"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, InitItem.PORTABLE_JUKEBOX.get())
+                .requires(Items.JUKEBOX)
+                .unlockedBy(getHasName(Items.JUKEBOX), has(Items.JUKEBOX))
+                .save(recipeOutput);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.JUKEBOX)
+                .requires(InitItem.PORTABLE_JUKEBOX.get())
+                .unlockedBy(getHasName(InitItem.PORTABLE_JUKEBOX.get()), has(InitItem.PORTABLE_JUKEBOX.get()))
+                .save(recipeOutput, ChestCavityBeyond.of("jukebox_from_portable_jukebox"));
     }
 }

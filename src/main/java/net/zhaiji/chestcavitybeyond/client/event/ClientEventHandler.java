@@ -1,19 +1,30 @@
 package net.zhaiji.chestcavitybeyond.client.event;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxSong;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -21,21 +32,31 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.zhaiji.chestcavitybeyond.api.TooltipsKeyContext;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 import net.zhaiji.chestcavitybeyond.api.client.task.IRenderTask;
 import net.zhaiji.chestcavitybeyond.api.task.IChestCavityTask;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.client.key.KeyMappings;
+import net.zhaiji.chestcavitybeyond.client.manager.ClientJukeboxManager;
 import net.zhaiji.chestcavitybeyond.client.overlay.OrganSelectedOverlay;
 import net.zhaiji.chestcavitybeyond.client.screen.ChestCavityScreen;
 import net.zhaiji.chestcavitybeyond.client.screen.OrganSkillScreen;
+import net.zhaiji.chestcavitybeyond.client.tooltip.ClientPortableJukeboxTooltip;
 import net.zhaiji.chestcavitybeyond.client.util.ChestCavityClientUtil;
 import net.zhaiji.chestcavitybeyond.compat.CompatManager;
 import net.zhaiji.chestcavitybeyond.compat.jei.JeiCompat;
+import net.zhaiji.chestcavitybeyond.inventory.tooltip.PortableJukeboxTooltip;
+import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
+import net.zhaiji.chestcavitybeyond.manager.JukeboxSongEffectManager;
 import net.zhaiji.chestcavitybeyond.register.InitEntityType;
+import net.zhaiji.chestcavitybeyond.register.InitItem;
 import net.zhaiji.chestcavitybeyond.register.InitMenuType;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
+import net.zhaiji.chestcavitybeyond.util.TooltipUtil;
+
+import java.util.Optional;
 
 public class ClientEventHandler {
     /**
@@ -63,6 +84,10 @@ public class ClientEventHandler {
      */
     public static void handlerEntityRenderersEvent$RegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(InitEntityType.THROWN_COBWEB.get(), ThrownItemRenderer::new);
+    }
+
+    public static void handlerRegisterClientTooltipComponentFactoriesEvent(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(PortableJukeboxTooltip.class, tooltip -> new ClientPortableJukeboxTooltip(tooltip.contents()));
     }
 
     /**
@@ -99,33 +124,65 @@ public class ClientEventHandler {
      * @param event 物品工具提示事件
      */
     public static void handlerItemTooltipEvent(ItemTooltipEvent event) {
-        Organ organ = ChestCavityUtil.getOrganCap(event.getItemStack());
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
+        TooltipsKeyContext keyContext;
+        // 物品检索没有玩家上下文时显示完整提示。
+        if (player == null) {
+            player = minecraft.player;
+            keyContext = new TooltipsKeyContext(true, true);
+        } else {
+            keyContext = new TooltipsKeyContext(Screen.hasShiftDown(), Screen.hasControlDown());
+        }
+
+        // 唱片不是器官，需在此单独追加便携唱片机效果提示。
+        if (JukeboxSongEffectManager.isSeedInitialized()
+            && PortableJukeboxItem.isDisc(stack)
+            && ChestCavityUtil.getData(player).hasOrgan(InitItem.PORTABLE_JUKEBOX.get())
+            && event.getContext().registries() instanceof HolderLookup.Provider registries) {
+            Optional<Holder<MobEffect>> discEffect = PortableJukeboxItem.getDiscEffect(registries, stack);
+            if (discEffect.isEmpty()) {
+                event.getToolTip().add(
+                    Component.translatable(TooltipUtil.PREFIX + "portable_jukebox.no_effect")
+                        .withStyle(ChatFormatting.DARK_GRAY)
+                );
+            } else {
+                MobEffect mobEffect = discEffect.get().value();
+                ChatFormatting color = mobEffect.getCategory() == MobEffectCategory.HARMFUL
+                                       ? ChatFormatting.RED
+                                       : ChatFormatting.BLUE;
+                // 提示时长使用纯音乐时长，不包含播放尾部余量。
+                int songLengthTicks = JukeboxSong.fromStack(registries, stack)
+                    .map(song -> song.value().lengthInTicks())
+                    .orElse(0);
+                Component duration = MobEffectUtil.formatDuration(
+                    new MobEffectInstance(discEffect.get(), songLengthTicks),
+                    1.0F,
+                    event.getContext().tickRate()
+                );
+                event.getToolTip().add(
+                    Component.translatable(
+                        TooltipUtil.PREFIX + "portable_jukebox.disc_effect",
+                        Component.translatable(mobEffect.getDescriptionId()),
+                        duration
+                    ).withStyle(color)
+                );
+            }
+        }
+
+        Organ organ = ChestCavityUtil.getOrganCap(stack);
         if (organ == Organ.EMPTY) return;
 
         // JEI 胸腔类型页面专用逻辑
         if (CompatManager.JEI_LOADED && JeiCompat.handlerTooltip(
             organ,
-            event.getItemStack(),
+            stack,
             event.getContext(),
             event.getToolTip(),
             event.getFlags()
         )) {
             return;
-        }
-
-        Minecraft minecraft = Minecraft.getInstance();
-        Player player = event.getEntity();
-        TooltipsKeyContext keyContext;
-        // player为null的情况，可能是正在检索物品
-        // 此时需要将所有tooltips显示，以便通过物品提示寻找物品
-        if (player == null) {
-            player = minecraft.player;
-            keyContext = new TooltipsKeyContext(true, true);
-        } else {
-            keyContext = new TooltipsKeyContext(
-                Screen.hasShiftDown(),
-                Screen.hasControlDown()
-            );
         }
 
         ChestCavityData data;
@@ -137,16 +194,15 @@ public class ClientEventHandler {
 
         // 通过引用匹配查找器官在胸腔中的槽位索引
         int index = -1;
-        ItemStack tooltipStack = event.getItemStack();
         for (int i = 0; i < data.getSlots(); i++) {
-            if (data.getStackInSlot(i) == tooltipStack) {
+            if (data.getStackInSlot(i) == stack) {
                 index = i;
                 break;
             }
         }
 
         organ.organTooltip(
-            ChestCavityUtil.createContext(data, index, event.getItemStack()),
+            ChestCavityUtil.createContext(data, index, stack),
             keyContext,
             event.getContext(),
             event.getToolTip(),
@@ -172,6 +228,17 @@ public class ClientEventHandler {
     public static void handlerInputEvent$Key(InputEvent.Key event) {
         if (event.getAction() != InputConstants.PRESS) return;
         KeyMappings.customKeyTrigger(InputConstants.getKey(event.getKey(), event.getScanCode()));
+    }
+
+    // 退出世界时清理唱片效果和客户端音效状态。
+    public static void handlerClientPlayerNetworkEvent$LoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        JukeboxSongEffectManager.clear();
+        ClientJukeboxManager.clear();
+    }
+
+    // 维度切换时清理便携唱片机音效状态。
+    public static void handlerLevelEvent$Unload(LevelEvent.Unload event) {
+        ClientJukeboxManager.clear();
     }
 
     /**

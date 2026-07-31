@@ -24,6 +24,7 @@ import net.zhaiji.chestcavitybeyond.register.InitDamageType;
 import net.zhaiji.chestcavitybeyond.register.InitEffect;
 import net.zhaiji.chestcavitybeyond.register.InitEnchantment;
 import net.zhaiji.chestcavitybeyond.register.InitItem;
+import net.zhaiji.chestcavitybeyond.util.TooltipUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -275,6 +276,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addItem(InitItem.STRIDER_KIDNEY, "Strider Kidney");
         addItem(InitItem.SYMBIOTIC_INTESTINE, "Symbiotic Intestine");
         addItem(InitItem.BEWITCHED_LIVER, "Bewitched Liver");
+        addItem(InitItem.PORTABLE_JUKEBOX, "Portable Jukebox");
 
         addAttribute(InitAttribute.HEALTH, "Health");
         addAttribute(InitAttribute.NERVES, "Nerves");
@@ -481,6 +483,22 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             InitItem.BEWITCHED_LIVER,
             "Remove all potion effects from self"
         );
+
+        addOrganPassiveEffect(
+            InitItem.PORTABLE_JUKEBOX,
+            "The effect granted by each disc is determined by the world seed",
+            "Wool inside silences playback, but the effect is still granted"
+        );
+        addOrganActiveSkill(
+            InitItem.PORTABLE_JUKEBOX,
+            "Play the disc, granting its effect to living entities within 15x15x15 for %1$s s"
+        );
+        add(TooltipUtil.PREFIX + "portable_jukebox.disc_effect", "%1$s (%2$s)");
+        add(TooltipUtil.PREFIX + "portable_jukebox.no_effect", "No effect");
+        add(TooltipUtil.PREFIX + "portable_jukebox.none", "None");
+        add(TooltipUtil.PREFIX + "portable_jukebox.song", "Song: %1$s");
+        add(TooltipUtil.PREFIX + "portable_jukebox.effect", "Effect: %1$s");
+        add(TooltipUtil.PREFIX + "portable_jukebox.duration_formula", "disc song length");
 
         addEnchantment(
             InitEnchantment.TELEOPERATION,
@@ -866,6 +884,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addConfig("SkillParameters", "Skill Parameters", "Organ skill numerical parameters");
         addConfig("Immunity", "Immunity", "Fire and frost immunity thresholds");
         addConfig("MobSkill", "Mob Skill", "Mob AI organ skill settings");
+        addConfig("PortableJukebox", "Portable Jukebox", "Portable jukebox organ effect settings");
         addConfig("filtrationPeriod", "Filtration Period", "Filtration period of organ system (ticks)");
         addConfig(
             "detoxificationImmunityDurationThreshold",
@@ -936,6 +955,19 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             "Retaliate vs Other Pet",
             "Whether pet-type mobs' organ skills retaliate against other pets with different owners\nfalse = no, default prevents pet mutual damage (only affects OwnableEntity, not monsters)"
         );
+        addConfig(
+            "portableJukeboxEffectFilterMode",
+            "Effect Filter Mode",
+            "Filter mode for effects a music disc can grant: BLACKLIST excludes listed effects, WHITELIST allows only listed effects"
+        );
+        addConfig("portableJukeboxEffectFilterMode.blacklist", "Blacklist");
+        addConfig("portableJukeboxEffectFilterMode.whitelist", "Whitelist");
+        addConfig(
+            "portableJukeboxEffectFilter",
+            "Effect Filter List",
+            "Effect ids for the filter, e.g. \"minecraft:wither\"\nAn empty whitelist disables the jukebox effect entirely\nChanging this reshuffles which effect each disc grants"
+        );
+        addConfig("portableJukeboxEffectFilter.button", "Edit List");
         addConfig(
             "detailedTooltips",
             "Detailed Tooltips",
@@ -1178,6 +1210,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addItem(InitItem.STRIDER_KIDNEY, "炽足兽肾脏");
         addItem(InitItem.SYMBIOTIC_INTESTINE, "共生肠道");
         addItem(InitItem.BEWITCHED_LIVER, "巫蛊之肝");
+        addItem(InitItem.PORTABLE_JUKEBOX, "便携唱片机");
 
         addAttribute(InitAttribute.HEALTH, "健康");
         addAttribute(InitAttribute.NERVES, "神经效率");
@@ -1384,6 +1417,22 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             InitItem.BEWITCHED_LIVER,
             "清除自身所有药水效果"
         );
+
+        addOrganPassiveEffect(
+            InitItem.PORTABLE_JUKEBOX,
+            "每张唱片赋予的效果由世界种子决定",
+            "放入羊毛后静音播放，效果仍会赋予"
+        );
+        addOrganActiveSkill(
+            InitItem.PORTABLE_JUKEBOX,
+            "播放唱片，为15×15×15范围内的生物赋予效果，持续%1$s秒"
+        );
+        add(TooltipUtil.PREFIX + "portable_jukebox.disc_effect", "%1$s（%2$s）");
+        add(TooltipUtil.PREFIX + "portable_jukebox.no_effect", "无效果");
+        add(TooltipUtil.PREFIX + "portable_jukebox.none", "无");
+        add(TooltipUtil.PREFIX + "portable_jukebox.song", "音乐：%1$s");
+        add(TooltipUtil.PREFIX + "portable_jukebox.effect", "效果：%1$s");
+        add(TooltipUtil.PREFIX + "portable_jukebox.duration_formula", "唱片音乐时长");
 
         add(ItemTagManager.ORGANS, "器官");
         add(ItemTagManager.HEART, "心脏");
@@ -1765,6 +1814,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addConfig("SkillParameters", "技能参数", "器官技能数值参数");
         addConfig("Immunity", "免疫阈值", "火焰与冰霜免疫阈值");
         addConfig("MobSkill", "生物技能", "生物AI器官技能设置");
+        addConfig("PortableJukebox", "便携唱片机", "便携唱片机器官的效果设置");
         addConfig("filtrationPeriod", "器官过滤周期", "器官过滤系统的周期（tick）");
         addConfig(
             "detoxificationImmunityDurationThreshold",
@@ -1811,6 +1861,19 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             "技能反击其他宠物",
             "宠物型Mob（狼/猫等有主生物）的器官技能是否反击造成伤害的其他宠物（不同主人）\nfalse = 不反击，默认防止宠物互伤（仅影响OwnableEntity，不影响怪物）"
         );
+        addConfig(
+            "portableJukeboxEffectFilterMode",
+            "效果过滤模式",
+            "唱片可赋予效果的过滤模式：BLACKLIST 排除列表内的效果，WHITELIST 仅允许列表内的效果"
+        );
+        addConfig("portableJukeboxEffectFilterMode.blacklist", "黑名单");
+        addConfig("portableJukeboxEffectFilterMode.whitelist", "白名单");
+        addConfig(
+            "portableJukeboxEffectFilter",
+            "效果过滤列表",
+            "过滤用的效果 id，例如 \"minecraft:wither\"\n白名单为空时唱片机不再赋予任何效果\n修改后各唱片对应的效果会重新分配"
+        );
+        addConfig("portableJukeboxEffectFilter.button", "编辑列表");
         addConfig("detailedTooltips", "默认详细描述", "默认显示详细描述。关闭时按住Shift查看详细描述。");
     }
 

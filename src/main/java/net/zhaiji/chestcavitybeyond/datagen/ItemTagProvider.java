@@ -254,7 +254,8 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
                         InitItem.MANA_REACTOR.get(),
                         InitItem.ELDER_MANA_REACTOR.get(),
                         InitItem.GUARDIAN_EYE.get(),
-                        InitItem.ELDER_GUARDIAN_EYE.get()
+                        InitItem.ELDER_GUARDIAN_EYE.get(),
+                        InitItem.PORTABLE_JUKEBOX.get()
                 );
 
         // 骨质器官

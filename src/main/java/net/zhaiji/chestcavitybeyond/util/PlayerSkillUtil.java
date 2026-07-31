@@ -232,11 +232,11 @@ public class PlayerSkillUtil {
         Vec3 from = player.getEyePosition();
         Vec3 to = from.add(player.getLookAngle().normalize().scale(player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)));
         ClipContext clipContext = new ClipContext(
-                from,
-                to,
-                ClipContext.Block.OUTLINE,
-                ClipContext.Fluid.NONE,
-                CollisionContext.empty()
+            from,
+            to,
+            ClipContext.Block.OUTLINE,
+            ClipContext.Fluid.NONE,
+            CollisionContext.empty()
         );
         Level level = player.level();
         BlockHitResult blockHitResult = level.clip(clipContext);
@@ -407,6 +407,10 @@ public class PlayerSkillUtil {
             return true;
         }
         return false;
+    }
+
+    public static boolean portableJukebox(ChestCavitySlotContext context) {
+        return OrganSkillUtil.playPortableJukebox(context);
     }
 
     /**

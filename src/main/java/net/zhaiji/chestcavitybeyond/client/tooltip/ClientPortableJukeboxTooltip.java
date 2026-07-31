@@ -1,0 +1,71 @@
+package net.zhaiji.chestcavitybeyond.client.tooltip;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
+
+/**
+ * 渲染便携唱片机的固定双槽位 Tooltip。
+ */
+public class ClientPortableJukeboxTooltip implements ClientTooltipComponent {
+    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("container/bundle/background");
+
+    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/bundle/slot");
+
+    private static final int GRID_SIZE_X = 2;
+
+    private static final int SLOT_SIZE_X = 18;
+
+    private static final int SLOT_SIZE_Y = 20;
+
+    private static final int MARGIN_Y = 4;
+
+    private static final int BORDER_WIDTH = 1;
+
+    private final BundleContents contents;
+
+    public ClientPortableJukeboxTooltip(BundleContents contents) {
+        this.contents = contents;
+    }
+
+    @Override
+    public int getHeight() {
+        return backgroundHeight() + MARGIN_Y;
+    }
+
+    @Override
+    public int getWidth(Font font) {
+        return backgroundWidth();
+    }
+
+    private int backgroundWidth() {
+        return GRID_SIZE_X * SLOT_SIZE_X + BORDER_WIDTH * 2;
+    }
+
+    private int backgroundHeight() {
+        return SLOT_SIZE_Y + BORDER_WIDTH * 2;
+    }
+
+    @Override
+    public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
+        guiGraphics.blitSprite(BACKGROUND_SPRITE, x, y, backgroundWidth(), backgroundHeight());
+
+        for (int i = 0; i < GRID_SIZE_X; i++) {
+            int slotX = x + i * SLOT_SIZE_X + BORDER_WIDTH;
+            int slotY = y + BORDER_WIDTH;
+            guiGraphics.blitSprite(SLOT_SPRITE, slotX, slotY, SLOT_SIZE_X, SLOT_SIZE_Y);
+
+            if (i >= contents.size()) continue;
+            ItemStack itemStack = contents.getItemUnsafe(i);
+            guiGraphics.renderItem(itemStack, slotX + 1, slotY + 1, i);
+            guiGraphics.renderItemDecorations(font, itemStack, slotX + 1, slotY + 1);
+            if (i == 0) {
+                AbstractContainerScreen.renderSlotHighlight(guiGraphics, slotX + 1, slotY + 1, 0);
+            }
+        }
+    }
+}

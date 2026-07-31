@@ -3,6 +3,7 @@
   "package": "net.zhaiji.chestcavitybeyond.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AllayMixin",
     "AnvilMenuMixin",
     "AreaEffectCloudMixin",
     "BlazeMixin",
@@ -58,6 +59,7 @@
     "FogRendererMixin",
     "GuiMixin",
     "LocalPlayerMixin",
+    "ParrotMixin",
     "PlayerTabOverlayMixin",
     "ScreenEffectRendererMixin"
   ]

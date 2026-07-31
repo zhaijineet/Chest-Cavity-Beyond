@@ -18,6 +18,7 @@ public class ClientEventManager {
         modBus.addListener(ClientEventHandler::handlerRegisterMenuScreensEvent);
         modBus.addListener(ClientEventHandler::handlerRegisterKeyMappingsEvent);
         modBus.addListener(ClientEventHandler::handlerEntityRenderersEvent$RegisterRenderers);
+        modBus.addListener(ClientEventHandler::handlerRegisterClientTooltipComponentFactoriesEvent);
         modBus.addListener(ClientEventHandler::handlerRegisterGuiLayersEvent);
         modBus.addListener(ChestCavityBeyondClientConfig::handlerModConfigEvent);
     }
@@ -29,5 +30,7 @@ public class ClientEventManager {
         gameBus.addListener(ClientEventHandler::handlerInputEvent$Key);
         gameBus.addListener(ClientEventHandler::handlerRenderGuiLayerEvent$Pre);
         gameBus.addListener(ClientEventHandler::handlerMovementInputUpdateEvent);
+        gameBus.addListener(ClientEventHandler::handlerClientPlayerNetworkEvent$LoggingOut);
+        gameBus.addListener(ClientEventHandler::handlerLevelEvent$Unload);
     }
 }

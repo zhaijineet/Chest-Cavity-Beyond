@@ -32,6 +32,7 @@ import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillIntent;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillMetadata;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillTargetResolver;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 
 import java.util.Collection;
@@ -400,6 +401,21 @@ public class GoalSkillUtil {
                     .count();
                 return (double) (harmfulCount * 100) / effects.size();
             })
+            .build();
+    }
+
+    /**
+     * 为便携唱片机配置固定低优先级的自动播放技能。
+     */
+    public static GoalSkillMetadata portableJukeboxGoalSkill() {
+        return GoalSkillMetadata.recovery(
+                (GoalCombatContext combatContext, ChestCavitySlotContext slotContext) ->
+                    OrganSkillUtil.playPortableJukebox(slotContext)
+            )
+            .canUse((mob, skillEntry) ->
+                !PortableJukeboxItem.isPlaying(ChestCavityUtil.getData(mob), skillEntry.slot())
+            )
+            .weightOverride((mob, combatContext, skillEntry) -> 20)
             .build();
     }
 }
