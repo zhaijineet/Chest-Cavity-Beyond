@@ -306,29 +306,42 @@ public class AttributeDisplayManager {
                 MutableComponent hover = Component.empty();
                 hover.append(Component.translatable("attribute.chestcavitybeyond.fire_resistance.description.0"));
                 hover.append(Component.literal("\n"));
+                hover.append(Component.translatable("attribute.chestcavitybeyond.fire_resistance.description.1"));
+                hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
-                    "attribute.chestcavitybeyond.fire_resistance.description.1",
+                    "attribute.chestcavitybeyond.fire_resistance.description.2",
                     TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FIRE_IMMUNITY_HOT_FLOOR.get())
                 ));
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
-                    "attribute.chestcavitybeyond.fire_resistance.description.2",
+                    "attribute.chestcavitybeyond.fire_resistance.description.3",
                     TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get())
                 ));
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
-                    "attribute.chestcavitybeyond.fire_resistance.description.3",
+                    "attribute.chestcavitybeyond.fire_resistance.description.4",
                     TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FIRE_IMMUNITY_LAVA.get())
                 ));
                 return hover;
             })
             .valueEffect(entity -> {
                 double curr = entity.getAttributeValue(InitAttribute.FIRE_RESISTANCE);
+                String effectKey = getValueEffectKey(InitAttribute.FIRE_RESISTANCE);
+                // 阶梯免疫：达到更高阈值时免疫全部低档伤害源
+                if (curr >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_LAVA.get()) {
+                    return Component.translatable(effectKey + ".immune_lava");
+                }
+                if (curr >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get()) {
+                    return Component.translatable(effectKey + ".immune_fire");
+                }
+                if (curr >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_HOT_FLOOR.get()) {
+                    return Component.translatable(effectKey + ".immune_hot_floor");
+                }
                 // 以10点伤害为例计算减伤比例
                 double scale = MathUtil.getAttenuationScale(10, curr);
                 double damageReduction = (1 - scale) * 100;
                 return Component.translatable(
-                    getValueEffectKey(InitAttribute.FIRE_RESISTANCE),
+                    effectKey,
                     TooltipUtil.formatAttributeValue(damageReduction)
                 );
             })
@@ -338,18 +351,24 @@ public class AttributeDisplayManager {
                 MutableComponent hover = Component.empty();
                 hover.append(Component.translatable("attribute.chestcavitybeyond.frost_resistance.description.0"));
                 hover.append(Component.literal("\n"));
+                hover.append(Component.translatable("attribute.chestcavitybeyond.frost_resistance.description.1"));
+                hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
-                    "attribute.chestcavitybeyond.frost_resistance.description.1",
+                    "attribute.chestcavitybeyond.frost_resistance.description.2",
                     TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FROST_IMMUNITY.get())
                 ));
                 return hover;
             })
             .valueEffect(entity -> {
                 double curr = entity.getAttributeValue(InitAttribute.FROST_RESISTANCE);
+                String effectKey = getValueEffectKey(InitAttribute.FROST_RESISTANCE);
+                if (curr >= ChestCavityBeyondServerConfig.FROST_IMMUNITY.get()) {
+                    return Component.translatable(effectKey + ".immune");
+                }
                 double scale = MathUtil.getAttenuationScale(10, curr);
                 double damageReduction = (1 - scale) * 100;
                 return Component.translatable(
-                    getValueEffectKey(InitAttribute.FROST_RESISTANCE),
+                    effectKey,
                     TooltipUtil.formatAttributeValue(damageReduction)
                 );
             })
@@ -490,9 +509,6 @@ public class AttributeDisplayManager {
                 );
             }
         );
-        register(AttributeDisplay.builder(InitAttribute.LAVA_WALK)
-            .hideWhen(HIDE_WHEN_NOT_POSITIVE)
-            .build());
         register(
             InitAttribute.WATER_WEAKNESS, 0, HIDE_WHEN_NOT_POSITIVE, entity -> {
                 double diff = ChestCavityUtil.getData(entity).getDifferenceValue(InitAttribute.WATER_WEAKNESS);

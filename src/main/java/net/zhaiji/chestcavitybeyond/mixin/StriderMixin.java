@@ -21,7 +21,7 @@ public abstract class StriderMixin extends Animal {
     }
 
     /**
-     * 将熔岩站立逻辑交由 MixinUtil 的 LAVA_WALK 判断处理
+     * 将熔岩站立逻辑交由 MixinUtil 的炽足兽肾脏被动效果判断处理
      */
     @Inject(
         method = "canStandOnFluid",

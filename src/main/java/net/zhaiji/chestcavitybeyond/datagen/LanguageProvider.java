@@ -315,7 +315,6 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addAttribute(InitAttribute.CRYSTALLIZATION, "Crystallization");
         addAttribute(InitAttribute.LAVA_SWIM_SPEED, "Lava Swim-Speed");
         addAttribute(InitAttribute.WATER_WEAKNESS, "Water Weakness");
-        addAttribute(InitAttribute.LAVA_WALK, "Lava Walking");
 
         addEffect(InitEffect.FURNACE_POWER::value, "Furnace Powered");
 
@@ -469,6 +468,12 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             "Charge and fire a laser beam at target in sight",
             "Deals 4 magic damage plus 6 attack damage",
             "Target must remain in range during charging"
+        );
+
+        addOrganPassiveEffect(
+            InitItem.STRIDER_KIDNEY,
+            "Allows walking on lava surface",
+            "Disabled while sneaking"
         );
 
         addOrganSimpleActiveSkill(InitItem.SYMBIOTIC_INTESTINE, "Consume flowers to gain suspicious stew effects");
@@ -735,11 +740,6 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             InitAttribute.WATER_WEAKNESS,
             "Reduces mining speed and attack damage while in water"
         );
-        addAttributeDescription(
-            InitAttribute.LAVA_WALK,
-            "Allows walking on lava surface",
-            "Disabled while sneaking"
-        );
 
         addAttributeValueEffect(InitAttribute.HEALTH, "Max Health %s");
         addAttributeValueEffect(InitAttribute.NERVES, "Attack Speed %s%% | Move Speed %s%%");
@@ -763,7 +763,11 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addAttributeValueEffect(InitAttribute.SCAVENGER_DIGESTION, "Rotten food level %s%%");
         addAttributeValueEffect(InitAttribute.SCAVENGER_NUTRITION, "Rotten saturation %s%%");
         addAttributeValueEffect(InitAttribute.FIRE_RESISTANCE, "Fire Damage Reduction ~%s%% (vs 10 dmg)");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FIRE_RESISTANCE) + ".immune_hot_floor", "Immune to hot block (magma/campfire) damage");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FIRE_RESISTANCE) + ".immune_fire", "Immune to hot block and fire damage, also clears fire status");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FIRE_RESISTANCE) + ".immune_lava", "Immune to hot block, fire and lava damage, also clears fire status");
         addAttributeValueEffect(InitAttribute.FROST_RESISTANCE, "Frost Damage Reduction ~%s%% (vs 10 dmg)");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FROST_RESISTANCE) + ".immune", "Immune to freezing damage, also clears freezing progress");
         addAttributeValueEffect(InitAttribute.ENDER, "Teleport Range %s");
         addAttributeValueEffect(InitAttribute.LEAPING, "Jump Height %s");
         addAttributeValueEffect(InitAttribute.EXPLOSIVE, "Explosion Power %s");
@@ -1249,7 +1253,6 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addAttribute(InitAttribute.CRYSTALLIZATION, "结晶化");
         addAttribute(InitAttribute.LAVA_SWIM_SPEED, "熔岩游泳速度");
         addAttribute(InitAttribute.WATER_WEAKNESS, "水虚弱");
-        addAttribute(InitAttribute.LAVA_WALK, "熔岩行者");
 
         addEffect(InitEffect.FURNACE_POWER::value, "熔炉之力");
 
@@ -1403,6 +1406,12 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             "对视线中的目标充能并发射光线",
             "造成4点魔法伤害加6点攻击伤害",
             "充能期间目标需保持在范围内"
+        );
+
+        addOrganPassiveEffect(
+            InitItem.STRIDER_KIDNEY,
+            "允许在熔岩表面行走",
+            "潜行时失效"
         );
 
         addOrganSimpleActiveSkill(InitItem.SYMBIOTIC_INTESTINE, "食用花朵获得迷之炖菜效果");
@@ -1686,11 +1695,6 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             InitAttribute.WATER_WEAKNESS,
             "在水中时降低挖掘速度和攻击伤害"
         );
-        addAttributeDescription(
-            InitAttribute.LAVA_WALK,
-            "允许在熔岩表面行走",
-            "潜行时失效"
-        );
 
         addAttributeValueEffect(InitAttribute.HEALTH, "最大生命值%s");
         addAttributeValueEffect(InitAttribute.NERVES, "攻击速度%s%% | 移动速度%s%%");
@@ -1714,7 +1718,11 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addAttributeValueEffect(InitAttribute.SCAVENGER_DIGESTION, "腐肉饥饿值%s%%");
         addAttributeValueEffect(InitAttribute.SCAVENGER_NUTRITION, "腐肉饱和度%s%%");
         addAttributeValueEffect(InitAttribute.FIRE_RESISTANCE, "火焰减伤比例 ~%s%%（以10点伤害计）");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FIRE_RESISTANCE) + ".immune_hot_floor", "已免疫热方块（岩浆块/营火）伤害");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FIRE_RESISTANCE) + ".immune_fire", "已免疫热方块与火焰伤害，并清除着火状态");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FIRE_RESISTANCE) + ".immune_lava", "已免疫热方块、火焰与熔岩伤害，并清除着火状态");
         addAttributeValueEffect(InitAttribute.FROST_RESISTANCE, "冰霜减伤比例 ~%s%%（以10点伤害计）");
+        add(AttributeDisplayManager.getValueEffectKey(InitAttribute.FROST_RESISTANCE) + ".immune", "已免疫冰冻伤害，并清除冰冻进度");
         addAttributeValueEffect(InitAttribute.ENDER, "传送范围%s");
         addAttributeValueEffect(InitAttribute.LEAPING, "跳跃高度%s");
         addAttributeValueEffect(InitAttribute.EXPLOSIVE, "爆炸威力%s");

@@ -154,7 +154,7 @@ public class ChestCavityBeyondServerConfig {
         .comment("Fire resistance threshold: immune to hot block (magma block/campfire) damage")
         .defineInRange(
             "fireImmunityHotFloor",
-            2.0,
+            5.0,
             0.0,
             100.0
         );
@@ -163,7 +163,7 @@ public class ChestCavityBeyondServerConfig {
         .comment("Fire resistance threshold: immune to fire damage, and clear fire status")
         .defineInRange(
             "fireImmunityFire",
-            6.0,
+            10.0,
             0.0,
             100.0
         );
@@ -172,7 +172,7 @@ public class ChestCavityBeyondServerConfig {
         .comment("Fire resistance threshold: immune to lava damage")
         .defineInRange(
             "fireImmunityLava",
-            10.0,
+            15.0,
             0.0,
             100.0
         );
@@ -181,7 +181,7 @@ public class ChestCavityBeyondServerConfig {
         .comment("Frost resistance threshold: immune to freezing damage, and clear frozen ticks")
         .defineInRange(
             "frostImmunity",
-            4.0,
+            5.0,
             0.0,
             100.0
         );

@@ -1746,7 +1746,6 @@ public class InitItem {
         () -> Organ.builder()
             .addValueAttribute(InitAttribute.FILTRATION, 2)
             .addValueAttribute(InitAttribute.FIRE_RESISTANCE, 1)
-            .addValueAttribute(InitAttribute.LAVA_WALK, 1)
             .addValueAttribute(InitAttribute.WATER_ALLERGY, 1)
             .build()
     );

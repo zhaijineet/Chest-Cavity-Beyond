@@ -38,6 +38,7 @@ import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
 import net.zhaiji.chestcavitybeyond.mixinapi.IFoodData;
 import net.zhaiji.chestcavitybeyond.mixinapi.IMobEffectInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
+import net.zhaiji.chestcavitybeyond.register.InitItem;
 
 import java.util.List;
 
@@ -492,8 +493,11 @@ public class MixinUtil {
         return lavaSwimSpeed > 1 ? original / lavaSwimSpeed : original;
     }
 
+    /**
+     * 胸腔中装有炽足兽肾脏且非潜行时，熔岩行者被动效果激活
+     */
     public static boolean hasLavaWalkActive(LivingEntity entity) {
-        return !entity.isShiftKeyDown() && entity.getAttributeValue(InitAttribute.LAVA_WALK) > 0;
+        return !entity.isShiftKeyDown() && ChestCavityUtil.getData(entity).hasOrgan(InitItem.STRIDER_KIDNEY.get());
     }
 
     /**
@@ -504,7 +508,7 @@ public class MixinUtil {
     }
 
     /**
-     * 对拥有熔岩行者属性的实体施加熔岩浮力，对齐原版炽足兽的 floatStrider 逻辑
+     * 对拥有炽足兽肾脏的实体施加熔岩浮力，对齐原版炽足兽的 floatStrider 逻辑
      */
     public static void floatOnLava(LivingEntity entity) {
         if (entity.isInLava() && hasLavaWalkActive(entity)) {
