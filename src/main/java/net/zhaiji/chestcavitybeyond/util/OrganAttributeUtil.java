@@ -3,15 +3,19 @@ package net.zhaiji.chestcavitybeyond.util;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.AttributeBonus;
@@ -424,6 +428,18 @@ public class OrganAttributeUtil {
     }
 
     /**
+     * 上次热重载时的尺寸副作用开关值，用于检测开关变化后才执行全量刷新
+     */
+    private static boolean lastEnableScaleSideEffect = true;
+
+    /**
+     * 配置加载时将开关基线对齐实际值，避免首次热重载因默认基线误跳过刷新
+     */
+    public static void initScaleSideEffectBaseline() {
+        lastEnableScaleSideEffect = ChestCavityBeyondServerConfig.ENABLE_CHEST_CAVITY_SCALE_SIDE_EFFECT.get();
+    }
+
+    /**
      * 更新胸腔容量附带的实体尺寸副作用
      * 3排无副作用，每增加一排 scale 增加 0.25
      */
@@ -437,6 +453,31 @@ public class OrganAttributeUtil {
             bonus = 0.25 * extraRows;
         }
         updateAttributeModifier(entity, Attributes.SCALE, createMultipliedBaseModifier("chest_cavity_scale", bonus));
+    }
+
+    /**
+     * 配置热重载后，尺寸副作用开关变化时重新计算当前服务器所有已加载实体的胸腔尺寸副作用
+     */
+    public static void refreshScaleSideEffect() {
+        boolean enable = ChestCavityBeyondServerConfig.ENABLE_CHEST_CAVITY_SCALE_SIDE_EFFECT.get();
+        if (enable == lastEnableScaleSideEffect) return;
+        lastEnableScaleSideEffect = enable;
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        Runnable refresh = () -> {
+            for (ServerLevel level : server.getAllLevels()) {
+                for (Entity entity : level.getAllEntities()) {
+                    if (entity instanceof LivingEntity livingEntity) {
+                        updateScale(ChestCavityUtil.getData(livingEntity));
+                    }
+                }
+            }
+        };
+        if (server.isSameThread()) {
+            refresh.run();
+        } else {
+            server.execute(refresh);
+        }
     }
 
     /**

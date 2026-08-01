@@ -5,6 +5,7 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.zhaiji.chestcavitybeyond.api.JukeboxEffectFilterMode;
 import net.zhaiji.chestcavitybeyond.manager.JukeboxSongEffectManager;
+import net.zhaiji.chestcavitybeyond.util.OrganAttributeUtil;
 
 import java.util.List;
 
@@ -14,29 +15,7 @@ import java.util.List;
 public class ChestCavityBeyondServerConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ModConfigSpec.EnumValue<JukeboxEffectFilterMode> PORTABLE_JUKEBOX_EFFECT_FILTER_MODE = BUILDER
-        .push("PortableJukebox")
-        .comment("Filter mode for effects a music disc can grant: BLACKLIST excludes listed effects, WHITELIST allows only listed effects")
-        .defineEnum(
-            "portableJukeboxEffectFilterMode",
-            JukeboxEffectFilterMode.BLACKLIST
-        );
-
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> PORTABLE_JUKEBOX_EFFECT_FILTER = BUILDER
-        .comment(
-            "Effect ids for the filter, e.g. \"minecraft:wither\"",
-            "An empty whitelist disables the jukebox effect entirely",
-            "Changing this reshuffles which effect each disc grants"
-        )
-        .defineListAllowEmpty(
-            "portableJukeboxEffectFilter",
-            List.of(),
-            () -> "minecraft:wither",
-            entry -> entry instanceof String value && ResourceLocation.tryParse(value) != null
-        );
-
     public static final ModConfigSpec.IntValue DETOXIFICATION_IMMUNITY_DURATION_THRESHOLD = BUILDER
-        .pop()
         .push("Organ")
         .comment(
             "Immunize harmful effects reduced by detoxification or withered when their duration is at or below this value (ticks, 0 = only effects reduced to 0 ticks)")
@@ -91,9 +70,31 @@ public class ChestCavityBeyondServerConfig {
             true
         );
 
-    public static final ModConfigSpec.IntValue GUARDIAN_LASER_DISTANCE = BUILDER
+    public static final ModConfigSpec.EnumValue<JukeboxEffectFilterMode> PORTABLE_JUKEBOX_EFFECT_FILTER_MODE = BUILDER
         .pop()
         .push("SkillParameters")
+        .push("PortableJukebox")
+        .comment("Filter mode for effects a music disc can grant: BLACKLIST excludes listed effects, WHITELIST allows only listed effects")
+        .defineEnum(
+            "portableJukeboxEffectFilterMode",
+            JukeboxEffectFilterMode.BLACKLIST
+        );
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PORTABLE_JUKEBOX_EFFECT_FILTER = BUILDER
+        .comment(
+            "Effect ids for the filter, e.g. \"minecraft:wither\"",
+            "An empty whitelist disables the jukebox effect entirely",
+            "Changing this reshuffles which effect each disc grants"
+        )
+        .defineListAllowEmpty(
+            "portableJukeboxEffectFilter",
+            List.of(),
+            () -> "minecraft:wither",
+            entry -> entry instanceof String value && ResourceLocation.tryParse(value) != null
+        );
+
+    public static final ModConfigSpec.IntValue GUARDIAN_LASER_DISTANCE = BUILDER
+        .pop()
         .comment("Effective distance of guardian laser skill")
         .defineInRange(
             "guardianLaserDistance",
@@ -247,7 +248,12 @@ public class ChestCavityBeyondServerConfig {
     public static final ModConfigSpec SPEC = BUILDER.pop().build();
 
     public static void handlerModConfigEvent(ModConfigEvent event) {
-        if (event.getConfig().getSpec() != SPEC || !SPEC.isLoaded()) return;
+        if (event.getConfig().getSpec() != SPEC) return;
         JukeboxSongEffectManager.invalidate();
+        if (event instanceof ModConfigEvent.Loading) {
+            OrganAttributeUtil.initScaleSideEffectBaseline();
+        } else if (event instanceof ModConfigEvent.Reloading) {
+            OrganAttributeUtil.refreshScaleSideEffect();
+        }
     }
 }

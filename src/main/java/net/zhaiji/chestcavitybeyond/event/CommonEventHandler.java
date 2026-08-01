@@ -288,7 +288,12 @@ public class CommonEventHandler {
             if (entity.isRemoved() || entity.level() != serverLevel) return;
 
             ChestCavityData data = entity.getData(InitAttachmentType.CHEST_CAVITY);
-            if (!loadedFromDisk) data.init();
+            if (loadedFromDisk) {
+                // 从磁盘加载的实体不会重算属性，chest_cavity_scale 修饰符随 NBT 恢复旧值，需按当前配置刷新
+                OrganAttributeUtil.updateScale(data);
+            } else {
+                data.init();
+            }
             // Goal 注入对所有 Mob 执行（含从存档加载的，因 goalSelector 不序列化）
             if (entity instanceof Mob mob) {
                 UseOrganSkillGoal skillGoal = mob.goalSelector.getAvailableGoals().stream()

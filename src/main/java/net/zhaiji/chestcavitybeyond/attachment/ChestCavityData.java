@@ -92,11 +92,6 @@ public class ChestCavityData extends ItemStackHandler {
     private LivingEntity owner;
 
     /**
-     * 血液过滤周期
-     */
-    private int filtrationPeriod;
-
-    /**
      * 血液过滤周期偏移量
      * <p>
      * 随机分布，防止集中判断
@@ -140,8 +135,7 @@ public class ChestCavityData extends ItemStackHandler {
         size = type.getSize();
         needBreath = type.getNeedBreath();
         needHealth = type.getNeedHealth();
-        filtrationPeriod = ChestCavityBeyondServerConfig.FILTRATION_PERIOD.get();
-        filtrationTickOffset = ThreadLocalRandom.current().nextInt(filtrationPeriod);
+        filtrationTickOffset = ThreadLocalRandom.current().nextInt(ChestCavityBeyondServerConfig.FILTRATION_PERIOD.get());
     }
 
     /**
@@ -900,7 +894,13 @@ public class ChestCavityData extends ItemStackHandler {
      */
     private void applyFiltration() {
         double filtration = getDifferenceValue(InitAttribute.FILTRATION);
-        if (filtration < 0 && owner.tickCount % filtrationPeriod == filtrationTickOffset && !(owner instanceof Player player && player.getAbilities().invulnerable)) {
+        if (filtration >= 0) return;
+        int period = ChestCavityBeyondServerConfig.FILTRATION_PERIOD.get();
+        // 配置热重载导致周期变小时，越界的偏移量会使过滤永不触发，需重新随机
+        if (filtrationTickOffset >= period) {
+            filtrationTickOffset = ThreadLocalRandom.current().nextInt(period);
+        }
+        if (owner.tickCount % period == filtrationTickOffset && !(owner instanceof Player player && player.getAbilities().invulnerable)) {
             int amplifier = Math.max(0, (int) Math.floor(-filtration / 2));
             owner.addEffect(new MobEffectInstance(MobEffects.POISON, (int) (30 * MathUtil.getInverseScale(filtration)), amplifier));
         }
