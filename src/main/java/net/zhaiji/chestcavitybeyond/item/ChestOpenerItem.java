@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.TargetResolver;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.manager.DamageSourceManager;
@@ -81,7 +81,7 @@ public class ChestOpenerItem extends Item {
                 target.getHealth()
             );
             hasDoor = data.hasOrgan(ItemTags.DOORS);
-            boolean hasChestPlate = ChestCavityBeyondConfig.chestplateBlocksChestOpener
+            boolean hasChestPlate = ChestCavityBeyondServerConfig.CHESTPLATE_BLOCKS_CHEST_OPENER.get()
                                     && !target.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
             // 液压钳：消耗胸甲耐久，如果胸甲被破坏则视为无胸甲
             if (hasChestPlate && !player.isCreative()) {

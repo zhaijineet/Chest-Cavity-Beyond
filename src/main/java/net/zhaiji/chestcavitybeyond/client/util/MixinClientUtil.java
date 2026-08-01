@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.client.manager.ClientJukeboxManager;
 import net.zhaiji.chestcavitybeyond.client.sound.PortableJukeboxSoundInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
@@ -37,7 +37,7 @@ public class MixinClientUtil {
     ) {
         List<LivingEntity> list = crystal.level().getEntitiesOfClass(
             LivingEntity.class,
-            crystal.getBoundingBox().inflate(ChestCavityBeyondConfig.crystalEffectSearchRange),
+            crystal.getBoundingBox().inflate(ChestCavityBeyondServerConfig.CRYSTAL_EFFECT_SEARCH_RANGE.get()),
             entity -> !(entity instanceof EnderDragon)
                       && entity.getAttribute(InitAttribute.CRYSTALLIZATION).getValue() > 0
         );

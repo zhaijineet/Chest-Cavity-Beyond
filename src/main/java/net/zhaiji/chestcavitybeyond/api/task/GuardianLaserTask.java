@@ -2,7 +2,7 @@ package net.zhaiji.chestcavitybeyond.api.task;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.network.client.packet.AddGuardianLaserRenderTaskPacket;
 
 public class GuardianLaserTask implements IChestCavityTask {
@@ -33,6 +33,6 @@ public class GuardianLaserTask implements IChestCavityTask {
 
     @Override
     public boolean canRemove(LivingEntity entity) {
-        return timer > maxTime || entity.isRemoved() || target.isRemoved() || entity.distanceTo(target) > ChestCavityBeyondConfig.guardianLaserDistance;
+        return timer > maxTime || entity.isRemoved() || target.isRemoved() || entity.distanceTo(target) > ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get();
     }
 }

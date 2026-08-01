@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 
 public class GuardianLaserRenderTask implements IRenderTask {
     private static final ResourceLocation GUARDIAN_BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
@@ -172,6 +172,6 @@ public class GuardianLaserRenderTask implements IRenderTask {
 
     @Override
     public boolean canRemove(LivingEntity entity) {
-        return timer > maxTime || entity.isRemoved() || target.isRemoved() || entity.distanceTo(target) > ChestCavityBeyondConfig.guardianLaserDistance;
+        return timer > maxTime || entity.isRemoved() || target.isRemoved() || entity.distanceTo(target) > ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get();
     }
 }

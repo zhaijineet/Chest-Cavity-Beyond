@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 import net.zhaiji.chestcavitybeyond.api.event.OrganSkillUseEvent;
@@ -93,7 +93,7 @@ public class UseOrganSkillGoal extends Goal {
      * @return 调整后的偶数间隔
      */
     private int resolveInterval() {
-        int interval = Math.max(2, ChestCavityBeyondConfig.goalSkillEvalInterval);
+        int interval = Math.max(2, ChestCavityBeyondServerConfig.GOAL_SKILL_EVAL_INTERVAL.get());
         if (interval % 2 != 0) interval++;
         return interval;
     }
@@ -114,7 +114,7 @@ public class UseOrganSkillGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!ChestCavityBeyondConfig.enableMobGoalSkill) return false;
+        if (!ChestCavityBeyondServerConfig.ENABLE_MOB_ORGAN_SKILL.get()) return false;
         if (mob.level().isClientSide()) return false;
 
         // 检测评估间隔配置变更，变更时重建随机偏移
@@ -331,7 +331,7 @@ public class UseOrganSkillGoal extends Goal {
         if (
             !rememberedTarget.isAlive()
             || rememberedTarget.isRemoved()
-            || mob.tickCount - rememberedTargetTick > ChestCavityBeyondConfig.goalSkillTargetMemoryTicks) {
+            || mob.tickCount - rememberedTargetTick > ChestCavityBeyondServerConfig.GOAL_SKILL_TARGET_MEMORY_TICKS.get()) {
             rememberedTarget = null;
         }
     }
@@ -422,7 +422,7 @@ public class UseOrganSkillGoal extends Goal {
     }
 
     private int countNearbyEnemies() {
-        double range = ChestCavityBeyondConfig.goalSkillEnemyDetectRange;
+        double range = ChestCavityBeyondServerConfig.GOAL_SKILL_ENEMY_DETECT_RANGE.get();
         AABB searchBox = mob.getBoundingBox().inflate(range);
         return mob.level().getEntitiesOfClass(
             LivingEntity.class,

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.AttributeBonus;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
@@ -430,7 +430,7 @@ public class OrganAttributeUtil {
     public static void updateScale(ChestCavityData data) {
         LivingEntity entity = data.getOwner();
         double bonus = 0;
-        if (ChestCavityBeyondConfig.enableChestCavityScaleSideEffect) {
+        if (ChestCavityBeyondServerConfig.ENABLE_CHEST_CAVITY_SCALE_SIDE_EFFECT.get()) {
             int currentRows = data.getSize().getRows();
             int defaultRows = data.getType().getSize().getRows();
             int extraRows = currentRows - defaultRows;
@@ -455,19 +455,19 @@ public class OrganAttributeUtil {
      * @return 是否完全免疫
      */
     public static boolean isFireImmune(double fireResistance, DamageSource source) {
-        if (!source.is(DamageTypeTags.IS_FIRE) || fireResistance < ChestCavityBeyondConfig.fireImmunityHotFloor) {
+        if (!source.is(DamageTypeTags.IS_FIRE) || fireResistance < ChestCavityBeyondServerConfig.FIRE_IMMUNITY_HOT_FLOOR.get()) {
             return false;
         }
         // 熔岩 → 需要 ≥ fireImmunityLava
         if (source.is(DamageTypes.LAVA)) {
-            return fireResistance >= ChestCavityBeyondConfig.fireImmunityLava;
+            return fireResistance >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_LAVA.get();
         }
         // 热地板/营火 → 需要 ≥ fireImmunityHotFloor
         if (source.is(DamageTypes.HOT_FLOOR) || source.is(DamageTypes.CAMPFIRE)) {
             return true;
         }
         // 其他火焰伤害（in_fire, on_fire, fireball 等）→ 需要 ≥ fireImmunityFire
-        return fireResistance >= ChestCavityBeyondConfig.fireImmunityFire;
+        return fireResistance >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get();
     }
 
     /**
@@ -478,7 +478,7 @@ public class OrganAttributeUtil {
      * @return 是否完全免疫
      */
     public static boolean isFrostImmune(double frostResistance, DamageSource source) {
-        return source.is(DamageTypeTags.IS_FREEZING) && frostResistance >= ChestCavityBeyondConfig.frostImmunity;
+        return source.is(DamageTypeTags.IS_FREEZING) && frostResistance >= ChestCavityBeyondServerConfig.FROST_IMMUNITY.get();
     }
 
     /**

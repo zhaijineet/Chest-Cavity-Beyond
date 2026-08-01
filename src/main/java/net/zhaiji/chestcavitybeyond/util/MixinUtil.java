@@ -32,7 +32,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDrownEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
 import net.zhaiji.chestcavitybeyond.mixinapi.IFoodData;
@@ -398,7 +398,7 @@ public class MixinUtil {
     public static void applyCrystalHealing(EndCrystal crystal, int tickCount) {
         List<LivingEntity> list = crystal.level().getEntitiesOfClass(
             LivingEntity.class,
-            crystal.getBoundingBox().inflate(ChestCavityBeyondConfig.crystalEffectSearchRange),
+            crystal.getBoundingBox().inflate(ChestCavityBeyondServerConfig.CRYSTAL_EFFECT_SEARCH_RANGE.get()),
             entity -> !(entity instanceof EnderDragon)
                       && entity.getAttribute(InitAttribute.CRYSTALLIZATION).getValue() > 0
         );
@@ -473,7 +473,7 @@ public class MixinUtil {
      * 判断实体的火焰抗性是否达到免疫熔岩的阈值
      */
     public static boolean isLavaImmune(LivingEntity entity) {
-        return entity.getAttributeValue(InitAttribute.FIRE_RESISTANCE) >= ChestCavityBeyondConfig.fireImmunityLava;
+        return entity.getAttributeValue(InitAttribute.FIRE_RESISTANCE) >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_LAVA.get();
     }
 
     /**
@@ -580,7 +580,7 @@ public class MixinUtil {
      * 免疫火焰伤害时隐藏屏幕火焰覆盖层，统一由 FIRE_RESISTANCE 属性阈值判定
      */
     public static boolean shouldHideFireOverlay(Player player) {
-        return player.getAttributeValue(InitAttribute.FIRE_RESISTANCE) >= ChestCavityBeyondConfig.fireImmunityFire;
+        return player.getAttributeValue(InitAttribute.FIRE_RESISTANCE) >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get();
     }
 
     /**

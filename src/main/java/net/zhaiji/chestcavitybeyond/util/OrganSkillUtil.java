@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.task.BlazeFireballTask;
 import net.zhaiji.chestcavitybeyond.api.task.GuardianLaserTask;
@@ -175,7 +175,7 @@ public class OrganSkillUtil {
      * @return 传送是否成功
      */
     public static boolean randomTeleport(LivingEntity entity, double ender) {
-        for (int i = 0; i < ChestCavityBeyondConfig.randomTeleportAttempts; i++) {
+        for (int i = 0; i < ChestCavityBeyondServerConfig.RANDOM_TELEPORT_ATTEMPTS.get(); i++) {
             if (TeleportUtil.randomTeleport(entity, ender)) {
                 return true;
             }
@@ -425,7 +425,7 @@ public class OrganSkillUtil {
     public static boolean sonicBoom(LivingEntity entity, Vec3 direction) {
         Level level = entity.level();
         Vec3 from = entity.getEyePosition();
-        int sonicBoomDist = ChestCavityBeyondConfig.sonicBoomDistance;
+        int sonicBoomDist = ChestCavityBeyondServerConfig.SONIC_BOOM_DISTANCE.get();
         Vec3 to = from.add(direction.scale(sonicBoomDist));
         AABB searchBox = new AABB(from, to).inflate(1.0);
         List<LivingEntity> targets = level.getEntitiesOfClass(

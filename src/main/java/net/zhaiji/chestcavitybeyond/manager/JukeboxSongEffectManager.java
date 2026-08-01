@@ -120,7 +120,7 @@ public class JukeboxSongEffectManager {
      */
     private static List<Holder.Reference<MobEffect>> collectEffects(HolderLookup.Provider registries) {
         Set<ResourceLocation> filter = collectFilter();
-        boolean whitelist = ChestCavityBeyondServerConfig.portableJukeboxEffectFilterMode == JukeboxEffectFilterMode.WHITELIST;
+        boolean whitelist = ChestCavityBeyondServerConfig.PORTABLE_JUKEBOX_EFFECT_FILTER_MODE.get() == JukeboxEffectFilterMode.WHITELIST;
 
         List<Holder.Reference<MobEffect>> effects = new ArrayList<>();
         registries.lookupOrThrow(Registries.MOB_EFFECT)
@@ -137,8 +137,7 @@ public class JukeboxSongEffectManager {
      * 解析配置中的效果 ID，忽略非法条目。
      */
     private static Set<ResourceLocation> collectFilter() {
-        List<String> configured = ChestCavityBeyondServerConfig.portableJukeboxEffectFilter;
-        if (configured == null) return Set.of();
+        List<? extends String> configured = ChestCavityBeyondServerConfig.PORTABLE_JUKEBOX_EFFECT_FILTER.get();
         Set<ResourceLocation> filter = new HashSet<>();
         for (String entry : configured) {
             ResourceLocation location = ResourceLocation.tryParse(entry);

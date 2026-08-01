@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalCombatContext;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillIntent;
@@ -219,7 +219,7 @@ public class GoalSkillUtil {
      */
     public static GoalSkillMetadata shulkerSpleenGoalSkill() {
         return GoalSkillMetadata.targetedAttack(
-                (mob, target, skillEntry) -> ChestCavityBeyondConfig.shulkerBulletDistance,
+                (mob, target, skillEntry) -> ChestCavityBeyondServerConfig.SHULKER_BULLET_DISTANCE.get(),
                 (GoalCombatContext combatContext, ChestCavitySlotContext slotContext) -> {
                     OrganSkillUtil.shulkerBullet(slotContext.entity(), combatContext.target());
                     return true;
@@ -252,7 +252,7 @@ public class GoalSkillUtil {
      */
     public static GoalSkillMetadata sculkCoreGoalSkill() {
         return GoalSkillMetadata.targetedAttack(
-                (mob, target, skillEntry) -> ChestCavityBeyondConfig.sonicBoomDistance,
+                (mob, target, skillEntry) -> ChestCavityBeyondServerConfig.SONIC_BOOM_DISTANCE.get(),
                 (GoalCombatContext combatContext, ChestCavitySlotContext slotContext) -> {
                     LivingEntity entity = slotContext.entity();
                     return OrganSkillUtil.sonicBoom(
@@ -279,7 +279,7 @@ public class GoalSkillUtil {
      */
     public static GoalSkillMetadata guardianEyeGoalSkill() {
         return GoalSkillMetadata.targetedAttack(
-                (mob, target, skillEntry) -> ChestCavityBeyondConfig.guardianLaserDistance,
+                (mob, target, skillEntry) -> ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get(),
                 (GoalCombatContext combatContext, ChestCavitySlotContext slotContext) ->
                     OrganSkillUtil.guardianLaser(
                         slotContext.entity(), combatContext.target(), false)
@@ -293,7 +293,7 @@ public class GoalSkillUtil {
      */
     public static GoalSkillMetadata elderGuardianEyeGoalSkill() {
         return GoalSkillMetadata.targetedAttack(
-                (mob, target, skillEntry) -> ChestCavityBeyondConfig.guardianLaserDistance,
+                (mob, target, skillEntry) -> ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get(),
                 (GoalCombatContext combatContext, ChestCavitySlotContext slotContext) ->
                     OrganSkillUtil.guardianLaser(
                         slotContext.entity(), combatContext.target(), true)

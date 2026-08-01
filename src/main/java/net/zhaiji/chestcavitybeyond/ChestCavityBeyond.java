@@ -23,7 +23,6 @@ public class ChestCavityBeyond {
 
     public ChestCavityBeyond(IEventBus modEventBus, ModContainer modContainer) {
         // 配置文件
-        modContainer.registerConfig(ModConfig.Type.COMMON, ChestCavityBeyondConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, ChestCavityBeyondServerConfig.SPEC);
 
         // 注册

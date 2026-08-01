@@ -130,7 +130,7 @@ public class TooltipUtil {
      * 判断是否为详细模式
      */
     public static boolean isDetailedMode(TooltipsKeyContext keyContext) {
-        return ChestCavityBeyondClientConfig.detailedTooltips || keyContext.isKeyShiftDown();
+        return ChestCavityBeyondClientConfig.DETAILED_TOOLTIPS.get() || keyContext.isKeyShiftDown();
     }
 
     /**
@@ -419,7 +419,7 @@ public class TooltipUtil {
      */
     public static TooltipSectionFunction shiftHintSection() {
         return (slotContext, keyContext, context, tooltipComponents, tooltipFlag) -> {
-            if (ChestCavityBeyondClientConfig.detailedTooltips) {
+            if (ChestCavityBeyondClientConfig.DETAILED_TOOLTIPS.get()) {
                 return List.of();
             }
             String base = getBaseKey(slotContext.stack());

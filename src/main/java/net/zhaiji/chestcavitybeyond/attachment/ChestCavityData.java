@@ -25,7 +25,7 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.AttributeBonus;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySize;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
@@ -140,7 +140,7 @@ public class ChestCavityData extends ItemStackHandler {
         size = type.getSize();
         needBreath = type.getNeedBreath();
         needHealth = type.getNeedHealth();
-        filtrationPeriod = ChestCavityBeyondConfig.filtrationPeriod;
+        filtrationPeriod = ChestCavityBeyondServerConfig.FILTRATION_PERIOD.get();
         filtrationTickOffset = ThreadLocalRandom.current().nextInt(filtrationPeriod);
     }
 

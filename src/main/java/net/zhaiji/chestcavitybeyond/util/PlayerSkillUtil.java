@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 import net.zhaiji.chestcavitybeyond.register.InitEffect;
@@ -153,7 +153,7 @@ public class PlayerSkillUtil {
     public static boolean shulkerBullet(ChestCavitySlotContext context) {
         LivingEntity entity = context.entity();
         Entity target = OrganSkillUtil.findLineOfSightTarget(
-            entity, ChestCavityBeyondConfig.shulkerBulletDistance);
+            entity, ChestCavityBeyondServerConfig.SHULKER_BULLET_DISTANCE.get());
         if (target == null) return false;
         OrganSkillUtil.shulkerBullet(entity, target);
         return true;
@@ -189,7 +189,7 @@ public class PlayerSkillUtil {
     public static boolean guardianLaser(ChestCavitySlotContext context) {
         LivingEntity entity = context.entity();
         Entity target = OrganSkillUtil.findLineOfSightTarget(
-            entity, ChestCavityBeyondConfig.guardianLaserDistance);
+            entity, ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get());
         if (target instanceof LivingEntity livingTarget) {
             return OrganSkillUtil.guardianLaser(entity, livingTarget, false);
         }
@@ -202,7 +202,7 @@ public class PlayerSkillUtil {
     public static boolean elderGuardianLaser(ChestCavitySlotContext context) {
         LivingEntity entity = context.entity();
         Entity target = OrganSkillUtil.findLineOfSightTarget(
-            entity, ChestCavityBeyondConfig.guardianLaserDistance);
+            entity, ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get());
         if (target instanceof LivingEntity livingTarget) {
             return OrganSkillUtil.guardianLaser(entity, livingTarget, true);
         }
@@ -311,7 +311,7 @@ public class PlayerSkillUtil {
         boolean isCrouching = player.isCrouching();
         int totalDuration = 0;
         int amplifier = Math.max(0, (int) (furnacePower - 1));
-        int maxDuration = ChestCavityBeyondConfig.furnacePowerMaxDuration;
+        int maxDuration = ChestCavityBeyondServerConfig.FURNACE_POWER_MAX_DURATION.get();
         boolean isConsume = false;
         MobEffectInstance effect = player.getEffect(InitEffect.FURNACE_POWER);
         boolean isConversion = effect != null && effect.getAmplifier() > amplifier;

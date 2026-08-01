@@ -39,7 +39,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.TargetResolver;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 import net.zhaiji.chestcavitybeyond.api.event.ChestCavityRegisterCompletedEvent;
@@ -396,7 +396,7 @@ public class CommonEventHandler {
         int originalDuration = instance.getDuration();
         int reducedDuration = instance.mapDuration(duration -> (int) (duration * durationScale));
         if (reducedDuration == originalDuration) return;
-        if (reducedDuration < originalDuration && reducedDuration <= ChestCavityBeyondConfig.detoxificationImmunityDurationThreshold) {
+        if (reducedDuration < originalDuration && reducedDuration <= ChestCavityBeyondServerConfig.DETOXIFICATION_IMMUNITY_DURATION_THRESHOLD.get()) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             return;
         }
@@ -431,7 +431,7 @@ public class CommonEventHandler {
         if (source.is(DamageTypeTags.IS_FIRE)) {
             double fireResistance = data.getCurrentValue(InitAttribute.FIRE_RESISTANCE);
             if (OrganAttributeUtil.isFireImmune(fireResistance, source)) {
-                if (fireResistance >= ChestCavityBeyondConfig.fireImmunityFire) {
+                if (fireResistance >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get()) {
                     entity.clearFire();
                 }
                 event.setCanceled(true);

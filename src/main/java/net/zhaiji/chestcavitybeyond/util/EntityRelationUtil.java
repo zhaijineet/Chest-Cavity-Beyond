@@ -4,7 +4,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 
 import java.util.UUID;
 
@@ -102,11 +102,11 @@ public class EntityRelationUtil {
         if (isFriendlyTarget(attacker, target)) return false;
         if (attacker instanceof OwnableEntity) {
             if (target instanceof Player
-                && !ChestCavityBeyondConfig.mobSkillRetaliatePlayer) {
+                && !ChestCavityBeyondServerConfig.MOB_SKILL_RETALIATE_PLAYER.get()) {
                 return false;
             }
             if (target instanceof OwnableEntity
-                && !ChestCavityBeyondConfig.mobSkillRetaliateOtherPet) {
+                && !ChestCavityBeyondServerConfig.MOB_SKILL_RETALIATE_OTHER_PET.get()) {
                 return false;
             }
         }

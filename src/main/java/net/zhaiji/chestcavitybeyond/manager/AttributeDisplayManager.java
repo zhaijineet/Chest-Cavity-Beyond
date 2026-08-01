@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.AttributeDisplay;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
@@ -198,7 +198,7 @@ public class AttributeDisplayManager {
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
                     "attribute.chestcavitybeyond.detoxification.description.1",
-                    TooltipUtil.formatAttributeValue(ChestCavityBeyondConfig.detoxificationImmunityDurationThreshold)
+                    TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.DETOXIFICATION_IMMUNITY_DURATION_THRESHOLD.get())
                 ));
                 return hover;
             })
@@ -308,17 +308,17 @@ public class AttributeDisplayManager {
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
                     "attribute.chestcavitybeyond.fire_resistance.description.1",
-                    TooltipUtil.formatAttributeValue(ChestCavityBeyondConfig.fireImmunityHotFloor)
+                    TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FIRE_IMMUNITY_HOT_FLOOR.get())
                 ));
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
                     "attribute.chestcavitybeyond.fire_resistance.description.2",
-                    TooltipUtil.formatAttributeValue(ChestCavityBeyondConfig.fireImmunityFire)
+                    TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get())
                 ));
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
                     "attribute.chestcavitybeyond.fire_resistance.description.3",
-                    TooltipUtil.formatAttributeValue(ChestCavityBeyondConfig.fireImmunityLava)
+                    TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FIRE_IMMUNITY_LAVA.get())
                 ));
                 return hover;
             })
@@ -340,7 +340,7 @@ public class AttributeDisplayManager {
                 hover.append(Component.literal("\n"));
                 hover.append(Component.translatable(
                     "attribute.chestcavitybeyond.frost_resistance.description.1",
-                    TooltipUtil.formatAttributeValue(ChestCavityBeyondConfig.frostImmunity)
+                    TooltipUtil.formatAttributeValue(ChestCavityBeyondServerConfig.FROST_IMMUNITY.get())
                 ));
                 return hover;
             })
@@ -422,7 +422,7 @@ public class AttributeDisplayManager {
             InitAttribute.FURNACE_POWER, 0, HIDE_WHEN_NOT_POSITIVE, entity -> {
                 double curr = entity.getAttributeValue(InitAttribute.FURNACE_POWER);
                 int amplifier = Math.max(0, (int) (curr - 1));
-                double maxDuration = ChestCavityBeyondConfig.furnacePowerMaxDuration / 20.0;
+                double maxDuration = ChestCavityBeyondServerConfig.FURNACE_POWER_MAX_DURATION.get() / 20.0;
                 double interval = 200.0 / (amplifier + 1) / 20.0;
                 return Component.translatable(
                     getValueEffectKey(InitAttribute.FURNACE_POWER),

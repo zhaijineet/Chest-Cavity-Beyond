@@ -1,7 +1,6 @@
 package net.zhaiji.chestcavitybeyond.client.event;
 
 import net.neoforged.bus.api.IEventBus;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondClientConfig;
 import net.zhaiji.chestcavitybeyond.compat.CompatManager;
 import net.zhaiji.chestcavitybeyond.compat.jei.JeiCompat;
 
@@ -20,7 +19,6 @@ public class ClientEventManager {
         modBus.addListener(ClientEventHandler::handlerEntityRenderersEvent$RegisterRenderers);
         modBus.addListener(ClientEventHandler::handlerRegisterClientTooltipComponentFactoriesEvent);
         modBus.addListener(ClientEventHandler::handlerRegisterGuiLayersEvent);
-        modBus.addListener(ChestCavityBeyondClientConfig::handlerModConfigEvent);
     }
 
     public static void gameBusListener(IEventBus gameBus) {

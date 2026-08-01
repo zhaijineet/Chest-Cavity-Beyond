@@ -3,7 +3,7 @@ package net.zhaiji.chestcavitybeyond.api.goal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 import net.zhaiji.chestcavitybeyond.api.function.GoalSkillFunction;
@@ -86,7 +86,7 @@ public final class GoalSkillMetadata {
      * 默认实体距离：使用 Goal 敌人检测范围配置值
      */
     public static double defaultRange(Mob mob, LivingEntity target, SkillCacheEntry skillEntry) {
-        return ChestCavityBeyondConfig.goalSkillEnemyDetectRange;
+        return ChestCavityBeyondServerConfig.GOAL_SKILL_ENEMY_DETECT_RANGE.get();
     }
 
     /**

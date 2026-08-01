@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondConfig;
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.register.InitEnchantment;
 
 /**
@@ -32,7 +32,7 @@ public class EnchantmentUtil {
      */
     public static boolean canOpenChestCavity(Level level, ItemStack stack, float maxHealth, float health) {
         int enchantmentLevel = getEnchantmentLevel(level, stack, InitEnchantment.ADVANCED_SURGERY);
-        return maxHealth <= ChestCavityBeyondConfig.minChestOpenMaxHealth || maxHealth * (ChestCavityBeyondConfig.chestOpenBaseHealthRatio + enchantmentLevel * 0.1) >= health;
+        return maxHealth <= ChestCavityBeyondServerConfig.MIN_CHEST_OPEN_MAX_HEALTH.get() || maxHealth * (ChestCavityBeyondServerConfig.CHEST_OPEN_BASE_HEALTH_RATIO.get() + enchantmentLevel * 0.1) >= health;
     }
 
     /**
