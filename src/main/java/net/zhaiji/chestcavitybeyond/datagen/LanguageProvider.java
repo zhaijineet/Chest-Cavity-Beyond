@@ -839,6 +839,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addChestCavityTypeName(ChestCavityTypeManager.MOOSHROOM, "Mooshroom");
         addChestCavityTypeName(ChestCavityTypeManager.LLAMA, "Llama");
         addChestCavityTypeName(ChestCavityTypeManager.CARNIVORE, "Carnivore");
+        addChestCavityTypeName(ChestCavityTypeManager.RAVAGER, "Ravager");
         addChestCavityTypeName(ChestCavityTypeManager.BRUTE_ANIMAL, "Brute Animal");
         addChestCavityTypeName(ChestCavityTypeManager.HOGLIN, "Hoglin");
         addChestCavityTypeName(ChestCavityTypeManager.SWIFT_ANIMAL, "Swift Animal");
@@ -854,6 +855,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addChestCavityTypeName(ChestCavityTypeManager.MAGMA_CUBE, "Magma Cube");
         addChestCavityTypeName(ChestCavityTypeManager.FIREPROOF, "Fireproof");
         addChestCavityTypeName(ChestCavityTypeManager.BASALT, "Basalt");
+        addChestCavityTypeName(ChestCavityTypeManager.STRIDER, "Strider");
         addChestCavityTypeName(ChestCavityTypeManager.GHAST, "Ghast");
         addChestCavityTypeName(ChestCavityTypeManager.ENDER, "Ender");
         addChestCavityTypeName(ChestCavityTypeManager.ENDER_DRAGON, "Ender Dragon");
@@ -1773,6 +1775,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addChestCavityTypeName(ChestCavityTypeManager.MOOSHROOM, "哞菇");
         addChestCavityTypeName(ChestCavityTypeManager.LLAMA, "羊驼");
         addChestCavityTypeName(ChestCavityTypeManager.CARNIVORE, "食肉动物");
+        addChestCavityTypeName(ChestCavityTypeManager.RAVAGER, "劫掠兽");
         addChestCavityTypeName(ChestCavityTypeManager.BRUTE_ANIMAL, "力量型动物");
         addChestCavityTypeName(ChestCavityTypeManager.HOGLIN, "疣猪兽");
         addChestCavityTypeName(ChestCavityTypeManager.SWIFT_ANIMAL, "速度型动物");
@@ -1788,6 +1791,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addChestCavityTypeName(ChestCavityTypeManager.MAGMA_CUBE, "岩浆怪");
         addChestCavityTypeName(ChestCavityTypeManager.FIREPROOF, "抗火生物");
         addChestCavityTypeName(ChestCavityTypeManager.BASALT, "玄武岩生物");
+        addChestCavityTypeName(ChestCavityTypeManager.STRIDER, "炽足兽");
         addChestCavityTypeName(ChestCavityTypeManager.GHAST, "恶魂");
         addChestCavityTypeName(ChestCavityTypeManager.ENDER, "末影");
         addChestCavityTypeName(ChestCavityTypeManager.ENDER_DRAGON, "末影龙");
