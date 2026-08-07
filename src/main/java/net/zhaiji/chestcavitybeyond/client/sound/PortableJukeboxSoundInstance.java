@@ -73,6 +73,12 @@ public class PortableJukeboxSoundInstance extends AbstractTickableSoundInstance 
         return true;
     }
 
+    // 宿主为本地玩家时音源固定于 listener 原点，移动时不受插值差异影响。
+    @Override
+    public boolean isRelative() {
+        return getOwner() == Minecraft.getInstance().player;
+    }
+
     public boolean matches(int entityId, int slot) {
         return this.entityId == entityId && this.slot == slot;
     }
@@ -146,9 +152,16 @@ public class PortableJukeboxSoundInstance extends AbstractTickableSoundInstance 
     }
 
     private void updatePosition(LivingEntity owner) {
-        x = owner.getX();
-        y = owner.getEyeY();
-        z = owner.getZ();
+        // 宿主为本地玩家时音源固定于 listener 原点，避免移动时插值差异造成的偏移。
+        if (owner == Minecraft.getInstance().player) {
+            x = 0.0;
+            y = 0.0;
+            z = 0.0;
+        } else {
+            x = owner.getX();
+            y = owner.getEyeY();
+            z = owner.getZ();
+        }
     }
 
     // 停止播放、通知附近鹦鹉并从客户端登记表中注销。
