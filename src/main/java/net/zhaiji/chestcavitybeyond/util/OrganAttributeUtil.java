@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
@@ -478,6 +479,13 @@ public class OrganAttributeUtil {
         } else {
             server.execute(refresh);
         }
+    }
+
+    /**
+     * 判断恶魂是否承受玩家反弹（或发射）的大型火球必杀伤害
+     */
+    public static boolean isPlayerFireballKillingGhast(LivingEntity entity, DamageSource source) {
+        return entity instanceof Ghast && Ghast.isReflectedFireball(source);
     }
 
     /**

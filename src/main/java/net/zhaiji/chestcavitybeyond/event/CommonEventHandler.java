@@ -432,8 +432,8 @@ public class CommonEventHandler {
         ChestCavityUtil.incomingDamage(data, event);
         // 检查事件是否已被取消
         if (event.isCanceled()) return;
-        // 阶梯式火焰免疫
-        if (source.is(DamageTypeTags.IS_FIRE)) {
+        // 阶梯式火焰免疫（恶魂被玩家反弹/发射的大型火球命中时放行）
+        if (!OrganAttributeUtil.isPlayerFireballKillingGhast(entity, source) && source.is(DamageTypeTags.IS_FIRE)) {
             double fireResistance = data.getCurrentValue(InitAttribute.FIRE_RESISTANCE);
             if (OrganAttributeUtil.isFireImmune(fireResistance, source)) {
                 if (fireResistance >= ChestCavityBeyondServerConfig.FIRE_IMMUNITY_FIRE.get()) {
