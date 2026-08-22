@@ -276,7 +276,7 @@ public class CommonEventHandler {
     }
 
     /**
-     * 当实体第一次生成时，为其附加胸腔数据
+     * 实体加入世界时附加胸腔数据，无胸腔数据的实体（含存档中途加入 mod 的存量生物）初始化默认器官
      *
      * @param event 实体加入维度事件
      */
@@ -287,12 +287,15 @@ public class CommonEventHandler {
         Runnable initialize = () -> {
             if (entity.isRemoved() || entity.level() != serverLevel) return;
 
-            ChestCavityData data = entity.getData(InitAttachmentType.CHEST_CAVITY);
+            // 无胸腔数据的实体（含存档中途加入 mod 的存量生物）创建并初始化默认器官
+            ChestCavityData data = entity.getExistingData(InitAttachmentType.CHEST_CAVITY).orElseGet(() -> {
+                ChestCavityData newData = entity.getData(InitAttachmentType.CHEST_CAVITY);
+                newData.init();
+                return newData;
+            });
             if (loadedFromDisk) {
                 // 从磁盘加载的实体不会重算属性，chest_cavity_scale 修饰符随 NBT 恢复旧值，需按当前配置刷新
                 OrganAttributeUtil.updateScale(data);
-            } else {
-                data.init();
             }
             // Goal 注入对所有 Mob 执行（含从存档加载的，因 goalSelector 不序列化）
             if (entity instanceof Mob mob) {
