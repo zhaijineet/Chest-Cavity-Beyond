@@ -154,6 +154,7 @@
   "attribute.name.player.block_interaction_range.value_effect": "方块交互距离+%s",
   "attribute.name.player.entity_interaction_range.description.0": "增加可交互的实体距离",
   "attribute.name.player.entity_interaction_range.value_effect": "实体交互距离+%s",
+  "chest_cavity_type.chestcavitybeyond.amphibious": "两栖生物",
   "chest_cavity_type.chestcavitybeyond.animal": "动物",
   "chest_cavity_type.chestcavitybeyond.aquatic": "水生生物",
   "chest_cavity_type.chestcavitybeyond.armor_stand": "盔甲架",

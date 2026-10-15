@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:frog",
+    "minecraft:turtle",
+    {
+      "id": "ribbits:ribbit",
+      "required": false
+    }
+  ]
+}

@@ -154,6 +154,7 @@
   "attribute.name.player.block_interaction_range.value_effect": "Block Reach +%s",
   "attribute.name.player.entity_interaction_range.description.0": "Increases entity interaction distance",
   "attribute.name.player.entity_interaction_range.value_effect": "Entity Reach +%s",
+  "chest_cavity_type.chestcavitybeyond.amphibious": "Amphibious",
   "chest_cavity_type.chestcavitybeyond.animal": "Animal",
   "chest_cavity_type.chestcavitybeyond.aquatic": "Aquatic",
   "chest_cavity_type.chestcavitybeyond.armor_stand": "Armor Stand",

@@ -867,6 +867,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addChestCavityTypeName(ChestCavityTypeManager.SPIDER, "Spider");
         addChestCavityTypeName(ChestCavityTypeManager.CAVE_SPIDER, "Cave Spider");
         addChestCavityTypeName(ChestCavityTypeManager.AQUATIC, "Aquatic");
+        addChestCavityTypeName(ChestCavityTypeManager.AMPHIBIOUS, "Amphibious");
         addChestCavityTypeName(ChestCavityTypeManager.DOLPHIN, "Dolphin");
         addChestCavityTypeName(ChestCavityTypeManager.FISH, "Fish");
         addChestCavityTypeName(ChestCavityTypeManager.SMALL_AQUATIC, "Small Aquatic");
@@ -1803,6 +1804,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
         addChestCavityTypeName(ChestCavityTypeManager.SPIDER, "蜘蛛");
         addChestCavityTypeName(ChestCavityTypeManager.CAVE_SPIDER, "洞穴蜘蛛");
         addChestCavityTypeName(ChestCavityTypeManager.AQUATIC, "水生生物");
+        addChestCavityTypeName(ChestCavityTypeManager.AMPHIBIOUS, "两栖生物");
         addChestCavityTypeName(ChestCavityTypeManager.DOLPHIN, "海豚");
         addChestCavityTypeName(ChestCavityTypeManager.FISH, "鱼类");
         addChestCavityTypeName(ChestCavityTypeManager.SMALL_AQUATIC, "小型水生生物");

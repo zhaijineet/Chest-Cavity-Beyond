@@ -235,22 +235,19 @@ public class ChestCavityTypeManager {
         .setSecondRow(2, InitItem.SHULKER_SPLEEN.get())
         .setSecondRow(6, InitItem.SHULKER_SPLEEN.get());
 
-    public static final ChestCavityType TURTLE = register(ChestCavityBeyond.of("turtle"))
+    public static final ChestCavityType AMPHIBIOUS = register(ChestCavityBeyond.of("amphibious"))
         .copyWith(ANIMAL)
-
         .addValueBonuses(
             InitItem.ANIMAL_LUNG.get(), Map.of(
                 InitAttribute.WATER_BREATH, 0.5
             )
         );
+
+    public static final ChestCavityType TURTLE = register(ChestCavityBeyond.of("turtle"))
+        .copyWith(AMPHIBIOUS);
 
     public static final ChestCavityType FROG = register(ChestCavityBeyond.of("frog"))
-        .copyWith(ANIMAL)
-        .addValueBonuses(
-            InitItem.ANIMAL_LUNG.get(), Map.of(
-                InitAttribute.WATER_BREATH, 0.5
-            )
-        );
+        .copyWith(AMPHIBIOUS);
 
     public static final ChestCavityType SMALL_ANIMAL = register(ChestCavityBeyond.of("small_animal"))
         .setFirstRow(0, InitItem.SMALL_ANIMAL_MUSCLE.get())
@@ -1073,6 +1070,10 @@ public class ChestCavityTypeManager {
         ChestCavityType type = ENTITY_CHEST_CAVITY_TYPE_MAP.get(entity.getType());
         if (type == null) {
             EntityType<? extends LivingEntity> entityType = (EntityType<? extends LivingEntity>) entity.getType();
+            // 数据驱动的两栖声明，优先于全部 instanceof 推断
+            if (entityType.is(EntityTypeTagManager.AMPHIBIOUS)) {
+                return registerEntity(entityType, AMPHIBIOUS);
+            }
             // 以下为 instanceof 回退检测，子类必须在父类之前
 
             // 远古守卫者（Guardian 的子类，先于 Guardian 检测）
