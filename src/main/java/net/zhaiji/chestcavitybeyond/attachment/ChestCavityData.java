@@ -183,6 +183,7 @@ public class ChestCavityData extends ItemStackHandler {
             ChestCavityUtil.changeOrgan(this, i, oldStack, newStack, false);
         }
         initAttributeModifier();
+        init = true;
         sync();
     }
 
