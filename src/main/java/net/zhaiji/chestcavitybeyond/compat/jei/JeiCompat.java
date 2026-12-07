@@ -2,7 +2,6 @@ package net.zhaiji.chestcavitybeyond.compat.jei;
 
 import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +33,7 @@ public class JeiCompat {
      * 跨维度重生时onRuntimeUnavailable不会被触发，此处补漏清理绑定旧ClientLevel的实体缓存
      */
     public static void handlerLevelEvent$Unload(LevelEvent.Unload event) {
+        if (!event.getLevel().isClientSide()) return;
         JeiEntityCache.clear();
         JeiChestCavityPreviewCache.clear();
         JeiOrganTooltipContext.clear();
@@ -58,7 +58,7 @@ public class JeiCompat {
                 ChestCavityData data = JeiChestCavityPreviewCache.get(target.display());
                 organ.organTooltip(
                     ChestCavityUtil.createContext(data, target.organIndex(), itemStack),
-                    new TooltipsKeyContext(Screen.hasShiftDown(), Screen.hasControlDown()),
+                    new TooltipsKeyContext(Minecraft.getInstance().hasShiftDown(), Minecraft.getInstance().hasControlDown()),
                     context,
                     tooltip,
                     flags

@@ -1,5 +1,6 @@
 package net.zhaiji.chestcavitybeyond.mixin;
 
+import net.minecraft.server.level.ServerPlayer;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
@@ -128,7 +129,7 @@ public abstract class FoodDataMixin implements IFoodData {
         method = "tick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;heal(F)V",
+            target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
             ordinal = 0
         ),
         index = 0
@@ -175,7 +176,7 @@ public abstract class FoodDataMixin implements IFoodData {
         method = "tick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;heal(F)V",
+            target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
             ordinal = 1
         ),
         index = 0
@@ -222,9 +223,9 @@ public abstract class FoodDataMixin implements IFoodData {
         method = "tick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+            target = "Lnet/minecraft/server/level/ServerPlayer;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"
         ),
-        index = 1
+        index = 2
     )
     public float chestCavityBeyond$modifyStarvationDamageAmount(float amount) {
         return MixinUtil.modifyMetabolismOverflowAmount(amount, getChestCavityData(), 80);
@@ -237,11 +238,11 @@ public abstract class FoodDataMixin implements IFoodData {
         method = "tick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;heal(F)V",
+            target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
             ordinal = 0
         )
     )
-    public boolean chestCavityBeyond$shouldSaturationRegenerate(Player instance, float amount) {
+    public boolean chestCavityBeyond$shouldSaturationRegenerate(ServerPlayer instance, float amount) {
         return MixinUtil.canApplyMetabolismRegeneration(
             foodLevel,
             saturationLevel,
@@ -281,11 +282,11 @@ public abstract class FoodDataMixin implements IFoodData {
         method = "tick",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Player;heal(F)V",
+            target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
             ordinal = 1
         )
     )
-    public boolean chestCavityBeyond$shouldFoodRegenerate(Player instance, float amount) {
+    public boolean chestCavityBeyond$shouldFoodRegenerate(ServerPlayer instance, float amount) {
         return MixinUtil.canApplyMetabolismRegeneration(
             foodLevel,
             saturationLevel,
@@ -328,5 +329,9 @@ public abstract class FoodDataMixin implements IFoodData {
     )
     public float chestCavityBeyond$modifyExhaustion(float value) {
         return MixinUtil.modifyExhaustion(value, getChestCavityData());
+    }
+    @Override
+    public float chestCavityBeyond$getExhaustionLevel() {
+        return exhaustionLevel;
     }
 }

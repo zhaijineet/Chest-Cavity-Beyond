@@ -28,13 +28,17 @@ public class ReplaceTableLootModifier extends LootModifier {
     private final ResourceKey<LootTable> table;
 
     public ReplaceTableLootModifier(LootItemCondition[] conditions, ResourceKey<LootTable> table) {
-        super(conditions);
+        this(conditions, IGlobalLootModifier.DEFAULT_PRIORITY, table);
+    }
+
+    public ReplaceTableLootModifier(LootItemCondition[] conditions, int priority, ResourceKey<LootTable> table) {
+        super(conditions, priority);
         this.table = table;
     }
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        context.getResolver().get(Registries.LOOT_TABLE, this.table).ifPresent(extraTable -> {
+        context.getResolver().get(this.table).ifPresent(extraTable -> {
             generatedLoot.clear();
             extraTable.value().getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), generatedLoot::add));
         });

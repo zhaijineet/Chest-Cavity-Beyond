@@ -40,7 +40,7 @@ public abstract class AreaEffectCloudMixin extends Entity implements IAreaEffect
     }
 
     @Inject(
-            method = "tick",
+            method = "serverTick",
             at = @At(
                     value = "INVOKE",
                     target = "Ljava/util/List;isEmpty()Z"

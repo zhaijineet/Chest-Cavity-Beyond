@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -43,10 +43,10 @@ public class ChestCavityBeyond {
     /**
      * 获取模组标识符
      *
-     * @param name 名字
+     * @param path 名字
      * @return 标识符
      */
-    public static ResourceLocation of(String name) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, name);
+    public static Identifier of(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

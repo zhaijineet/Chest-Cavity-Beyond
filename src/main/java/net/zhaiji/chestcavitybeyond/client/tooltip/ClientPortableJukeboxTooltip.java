@@ -1,10 +1,10 @@
 package net.zhaiji.chestcavitybeyond.client.tooltip;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
 
@@ -12,9 +12,9 @@ import net.minecraft.world.item.component.BundleContents;
  * 渲染便携唱片机的固定双槽位 Tooltip。
  */
 public class ClientPortableJukeboxTooltip implements ClientTooltipComponent {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("container/bundle/background");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("container/bundle/background");
 
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/bundle/slot");
+    private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/bundle/slot");
 
     private static final int GRID_SIZE_X = 2;
 
@@ -33,7 +33,7 @@ public class ClientPortableJukeboxTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return backgroundHeight() + MARGIN_Y;
     }
 
@@ -51,20 +51,20 @@ public class ClientPortableJukeboxTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
-        guiGraphics.blitSprite(BACKGROUND_SPRITE, x, y, backgroundWidth(), backgroundHeight());
+    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, x, y, backgroundWidth(), backgroundHeight());
 
         for (int i = 0; i < GRID_SIZE_X; i++) {
             int slotX = x + i * SLOT_SIZE_X + BORDER_WIDTH;
             int slotY = y + BORDER_WIDTH;
-            guiGraphics.blitSprite(SLOT_SPRITE, slotX, slotY, SLOT_SIZE_X, SLOT_SIZE_Y);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, slotX, slotY, SLOT_SIZE_X, SLOT_SIZE_Y);
 
             if (i >= contents.size()) continue;
-            ItemStack itemStack = contents.getItemUnsafe(i);
-            guiGraphics.renderItem(itemStack, slotX + 1, slotY + 1, i);
-            guiGraphics.renderItemDecorations(font, itemStack, slotX + 1, slotY + 1);
+            ItemStack itemStack = contents.items().get(i).create();
+            guiGraphics.item(itemStack, slotX + 1, slotY + 1, i);
+            guiGraphics.itemDecorations(font, itemStack, slotX + 1, slotY + 1);
             if (i == 0) {
-                AbstractContainerScreen.renderSlotHighlight(guiGraphics, slotX + 1, slotY + 1, 0);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/slot_highlight_front"), slotX - 3, slotY - 3, 24, 24);
             }
         }
     }

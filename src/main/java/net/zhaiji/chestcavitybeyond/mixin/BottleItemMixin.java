@@ -3,7 +3,7 @@ package net.zhaiji.chestcavitybeyond.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BottleItem;
@@ -31,7 +31,7 @@ public abstract class BottleItemMixin extends Item {
                     target = "Lnet/minecraft/world/entity/player/Player;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"
             )
     )
-    public void chestCavityBeyond$use(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir, @Local LocalRef<List<AreaEffectCloud>> list) {
+    public void chestCavityBeyond$use(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir, @Local LocalRef<List<AreaEffectCloud>> list) {
         // 使用新增龙息检测方法
         list.set(
                 level.getEntitiesOfClass(

@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond.mixin;
 
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -13,7 +13,7 @@ public abstract class WaterAnimalMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    public void chestCavityBeyond$handleAirSupply(int airSupply, CallbackInfo ci) {
+    public void chestCavityBeyond$handleAirSupply(net.minecraft.server.level.ServerLevel level, int airSupply, CallbackInfo ci) {
         ci.cancel();
     }
 }

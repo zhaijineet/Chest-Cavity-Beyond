@@ -1,5 +1,7 @@
 package net.zhaiji.chestcavitybeyond.register;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,6 +24,6 @@ public class InitEntityType {
     );
 
     public static <T extends Entity> Supplier<EntityType<T>> register(String name, EntityType.Builder<T> builder) {
-        return ENTITY_TYPE.register(name, () -> builder.build(ChestCavityBeyond.of(name).toString()));
+        return ENTITY_TYPE.register(name, () -> builder.build(ResourceKey.create(Registries.ENTITY_TYPE, ChestCavityBeyond.of(name))));
     }
 }

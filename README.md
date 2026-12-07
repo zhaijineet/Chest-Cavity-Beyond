@@ -1,11 +1,12 @@
 # Chest Cavity Beyond
 
-一个基于 NeoForge 的 Minecraft 1.21.1 模组，扩展了胸腔器官系统的内容和玩法。
+一个基于 NeoForge 的 Minecraft 26.1.2 模组，扩展了胸腔器官系统的内容和玩法。
 
 ## 模组信息
 
-- **Minecraft 版本**: 1.21.1
-- **NeoForge 版本**: 21.1.216
+- **Minecraft 版本**: 26.1.2
+- **NeoForge 版本**: 26.1.2.126
+- **Java 版本**: 25
 - **模组版本**: 1.10.5
 - **作者**: zhaiji
 - **代码许可证**: MIT

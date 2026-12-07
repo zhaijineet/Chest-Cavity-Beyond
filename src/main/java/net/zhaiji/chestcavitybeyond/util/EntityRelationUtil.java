@@ -1,5 +1,6 @@
 package net.zhaiji.chestcavitybeyond.util;
 
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
@@ -55,8 +56,8 @@ public class EntityRelationUtil {
         if (!(first instanceof OwnableEntity firstOwnable) || !(second instanceof OwnableEntity secondOwnable)) {
             return false;
         }
-        UUID firstOwnerUuid = firstOwnable.getOwnerUUID();
-        UUID secondOwnerUuid = secondOwnable.getOwnerUUID();
+        UUID firstOwnerUuid = ownerId(firstOwnable);
+        UUID secondOwnerUuid = ownerId(secondOwnable);
         return firstOwnerUuid != null && firstOwnerUuid.equals(secondOwnerUuid);
     }
 
@@ -72,7 +73,7 @@ public class EntityRelationUtil {
      */
     public static boolean isOwnerOf(Entity possiblePet, Entity possibleOwner) {
         if (!(possiblePet instanceof OwnableEntity ownable)) return false;
-        UUID ownerUuid = ownable.getOwnerUUID();
+        UUID ownerUuid = ownerId(ownable);
         return ownerUuid != null && ownerUuid.equals(possibleOwner.getUUID());
     }
 
@@ -128,5 +129,9 @@ public class EntityRelationUtil {
         if (target == null) return false;
         if (target == attacker) return false;
         return !isFriendlyTarget(attacker, target);
+    }
+    private static UUID ownerId(OwnableEntity entity) {
+        EntityReference<?> owner = entity.getOwnerReference();
+        return owner == null ? null : owner.getUUID();
     }
 }

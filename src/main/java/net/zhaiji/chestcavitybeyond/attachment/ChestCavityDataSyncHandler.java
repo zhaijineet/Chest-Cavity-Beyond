@@ -1,6 +1,5 @@
 package net.zhaiji.chestcavitybeyond.attachment;
 
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
@@ -18,9 +17,8 @@ public class ChestCavityDataSyncHandler implements AttachmentSyncHandler<ChestCa
     public void write(RegistryFriendlyByteBuf buf, ChestCavityData attachment, boolean initialSync) {
         ChestCavitySize size = attachment.getSize();
         buf.writeEnum(size);
-        NonNullList<ItemStack> organs = attachment.getOrgans();
         for (int i = 0; i < size.getSlots(); i++) {
-            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, organs.get(i));
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, attachment.getStackInSlot(i));
         }
         buf.writeInt(attachment.getSelectedSlot());
         buf.writeBoolean(attachment.isNeedBreath());
@@ -32,10 +30,8 @@ public class ChestCavityDataSyncHandler implements AttachmentSyncHandler<ChestCa
         ChestCavityData data = previousValue != null ? previousValue : new ChestCavityData(holder);
         ChestCavitySize size = buf.readEnum(ChestCavitySize.class);
         data.updateSize(size);
-        NonNullList<ItemStack> organs = data.getOrgans();
-        organs.clear();
         for (int i = 0; i < size.getSlots(); i++) {
-            organs.set(i, ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+            data.setStackInSlot(i, ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), false);
         }
         data.setSelectedSlot(buf.readInt(), false);
         data.setNeedBreath(buf.readBoolean());

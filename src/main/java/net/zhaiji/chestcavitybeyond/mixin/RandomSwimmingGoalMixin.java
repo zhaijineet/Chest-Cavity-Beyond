@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 import net.zhaiji.chestcavitybeyond.util.MathUtil;
-import org.checkerframework.common.aliasing.qual.Unique;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(RandomSwimmingGoal.class)

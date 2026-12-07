@@ -1,5 +1,6 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
@@ -40,7 +41,7 @@ public class JeiEntityCache {
             return Optional.of(new RemotePlayer(level, minecraft.player.getGameProfile()));
         }
 
-        Entity entity = entityType.create(level);
+        Entity entity = entityType.create(level, EntitySpawnReason.COMMAND);
         if (entity instanceof LivingEntity livingEntity) {
             return Optional.of(livingEntity);
         }

@@ -8,7 +8,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
@@ -75,7 +75,7 @@ public class TooltipUtil {
      * 获取动态前缀 + path 的组合，方便直接拼接 type
      */
     public static String getBaseKey(ItemStack stack) {
-        ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return "organ." + key.getNamespace() + "." + key.getPath();
     }
 
@@ -210,12 +210,20 @@ public class TooltipUtil {
             if (isAddValue && isPercentage) {
                 string += "%";
             }
-            result.add(
-                Component.translatable(
+
+            MutableComponent valueComp = Component.translatable(
                     PREFIX + "attribute.tooltips_" + modifier.operation().ordinal(),
                     string,
                     Component.translatable(attribute.value().getDescriptionId())
-                )
+            );
+            if (value > 0) {
+                valueComp.withStyle(ChatFormatting.GREEN);
+            } else if (value < 0) {
+                valueComp.withStyle(ChatFormatting.RED);
+            }
+
+            result.add(
+                    valueComp
             );
         });
         return result;
@@ -240,12 +248,20 @@ public class TooltipUtil {
             if (isAddValue && isPercentage) {
                 string += "%";
             }
-            result.add(
-                Component.translatable(
+
+            MutableComponent valueComp = Component.translatable(
                     PREFIX + "attribute.tooltips_" + bonus.operation().ordinal(),
                     string,
                     Component.translatable(bonus.attribute().value().getDescriptionId())
-                )
+            );
+            if (value > 0) {
+                valueComp.withStyle(ChatFormatting.GREEN);
+            } else if (value < 0) {
+                valueComp.withStyle(ChatFormatting.RED);
+            }
+
+            result.add(
+                valueComp
             );
         }
         return result;
@@ -345,8 +361,7 @@ public class TooltipUtil {
                 Component.translatable(display.attribute().value().getDescriptionId())
                     .withStyle(style -> style
                         .withColor(ChatFormatting.AQUA)
-                        .withHoverEvent(new HoverEvent(
-                            HoverEvent.Action.SHOW_TEXT,
+                        .withHoverEvent(new HoverEvent.ShowText(
                             TooltipUtil.buildAttributeDescription(display)
                         ))
                     );
@@ -359,7 +374,12 @@ public class TooltipUtil {
             } else {
                 valueStr = (value > 0 ? "+" : "") + TooltipUtil.formatAttributeValue(value);
             }
-            Component valueComp = Component.literal(valueStr);
+            MutableComponent valueComp = Component.literal(valueStr);
+            if (value > 0) {
+                valueComp.withStyle(ChatFormatting.GREEN);
+            } else if (value < 0) {
+                valueComp.withStyle(ChatFormatting.RED);
+            }
 
             viewer.sendSystemMessage(
                 Component.literal(" ")

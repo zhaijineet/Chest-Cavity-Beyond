@@ -1,13 +1,16 @@
 package net.zhaiji.chestcavitybeyond.compat.appleskin;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import squeek.appleskin.helpers.ConsumableFood;
+import net.zhaiji.chestcavitybeyond.mixinapi.IFoodData;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
@@ -47,32 +50,35 @@ public class AppleSkinCompat {
     /**
      * 估算吃下食物后按本模组新陈代谢和耐力实际可恢复的血量。
      */
-    public static float estimateHealthIncrement(Player player, FoodProperties foodProperties) {
+    public static float estimateHealthIncrement(Player player, ConsumableFood food) {
         if (!player.isHurt()) return 0;
 
         ChestCavityData chestCavityData = ChestCavityUtil.getData(player);
         FoodData foodData = player.getFoodData();
-        Level level = player.getCommandSenderWorld();
+        FoodProperties foodProperties = food.food();
         float missingHealth = player.getMaxHealth() - player.getHealth();
 
         int foodLevel = Math.min(foodData.getFoodLevel() + foodProperties.nutrition(), 20);
         float healthIncrement = 0;
 
-        if (foodLevel >= 18.0F && level.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
+        if (foodLevel >= 18 && (!(player.level() instanceof ServerLevel level) || level.getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION))) {
             float saturationLevel = Math.min(
                 foodData.getSaturationLevel() + foodProperties.saturation(), (float) foodLevel
             );
-            float exhaustionLevel = foodData.getExhaustionLevel();
+            float exhaustionLevel = ((IFoodData) foodData).chestCavityBeyond$getExhaustionLevel();
             healthIncrement = simulateRegeneration(foodLevel, saturationLevel, exhaustionLevel, chestCavityData, missingHealth);
         }
 
-        for (FoodProperties.PossibleEffect possibleEffect : foodProperties.effects()) {
-            MobEffectInstance effectInstance = possibleEffect.effect();
-            if (effectInstance.is(MobEffects.REGENERATION)) {
-                int amplifier = effectInstance.getAmplifier();
-                int duration = effectInstance.getDuration();
-                healthIncrement += (float) Math.floor((double) duration / Math.max(50 >> amplifier, 1));
-                break;
+        if (food.consumable() != null) {
+            for (var effect : food.consumable().onConsumeEffects()) {
+                if (effect instanceof ApplyStatusEffectsConsumeEffect applied) {
+                    for (MobEffectInstance instance : applied.effects()) {
+                        if (instance.is(MobEffects.REGENERATION)) {
+                            int interval = Math.max(50 >> instance.getAmplifier(), 1);
+                            healthIncrement += instance.getDuration() / interval;
+                        }
+                    }
+                }
             }
         }
         return healthIncrement;

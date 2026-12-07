@@ -1,9 +1,10 @@
 package net.zhaiji.chestcavitybeyond.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -22,17 +23,17 @@ public class ThrownCobweb extends ThrowableItemProjectile {
     }
 
     public ThrownCobweb(double x, double y, double z, Level level) {
-        super(InitEntityType.THROWN_COBWEB.get(), x, y, z, level);
+        super(InitEntityType.THROWN_COBWEB.get(), x, y, z, level, Items.COBWEB.getDefaultInstance());
     }
 
     public ThrownCobweb(LivingEntity shooter, Level level) {
-        super(InitEntityType.THROWN_COBWEB.get(), shooter, level);
+        super(InitEntityType.THROWN_COBWEB.get(), shooter, level, Items.COBWEB.getDefaultInstance());
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && isInWaterOrBubble()) {
+        if (!level().isClientSide() && isInWater()) {
             // 在水中删除自身
             this.discard();
         }
@@ -41,10 +42,10 @@ public class ThrownCobweb extends ThrowableItemProjectile {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!level().isClientSide()) {
+        if (level() instanceof ServerLevel serverLevel) {
             if (!isTrigger) {
                 // 没触发时，原地生成蛛网掉落物
-                spawnAtLocation(getItem());
+                spawnAtLocation(serverLevel, getItem());
             }
             // 击中就删除自身
             this.discard();
@@ -74,7 +75,7 @@ public class ThrownCobweb extends ThrowableItemProjectile {
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
         if (!level().isClientSide()) {
-            BlockPos pos = result.getBlockPos().offset(result.getDirection().getNormal());
+            BlockPos pos = result.getBlockPos().relative(result.getDirection());
             if (level().getBlockState(pos).isAir() && getDefaultItem() instanceof BlockItem item) {
                 level().setBlockAndUpdate(pos, item.getBlock().defaultBlockState());
                 isTrigger = true;

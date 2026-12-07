@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.api;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
@@ -23,7 +23,7 @@ public record AttributeBonus(
      * @param slotId 槽位id
      * @return 属性修饰符
      */
-    public AttributeModifier create(ResourceLocation slotId) {
+    public AttributeModifier create(Identifier slotId) {
         return new AttributeModifier(slotId.withSuffix("_bonus"), bonusValue, operation);
     }
 }

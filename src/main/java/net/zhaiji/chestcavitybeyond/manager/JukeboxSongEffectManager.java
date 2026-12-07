@@ -4,7 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
@@ -111,7 +111,7 @@ public class JukeboxSongEffectManager {
     private static List<ResourceKey<JukeboxSong>> collectSongs(HolderLookup.Provider registries) {
         return registries.lookupOrThrow(Registries.JUKEBOX_SONG)
             .listElementIds()
-            .sorted(Comparator.comparing(ResourceKey::location))
+            .sorted(Comparator.comparing(ResourceKey::identifier))
             .toList();
     }
 
@@ -119,7 +119,7 @@ public class JukeboxSongEffectManager {
      * 按稳定顺序收集通过过滤的非瞬时效果。
      */
     private static List<Holder.Reference<MobEffect>> collectEffects(HolderLookup.Provider registries) {
-        Set<ResourceLocation> filter = collectFilter();
+        Set<Identifier> filter = collectFilter();
         boolean whitelist = ChestCavityBeyondServerConfig.PORTABLE_JUKEBOX_EFFECT_FILTER_MODE.get() == JukeboxEffectFilterMode.WHITELIST;
 
         List<Holder.Reference<MobEffect>> effects = new ArrayList<>();
@@ -127,8 +127,8 @@ public class JukeboxSongEffectManager {
             .listElements()
             .filter(holder -> !holder.value().isInstantenous())
             // 白名单保留命中项，黑名单排除命中项。
-            .filter(holder -> filter.contains(holder.key().location()) == whitelist)
-            .sorted(Comparator.comparing(holder -> holder.key().location()))
+            .filter(holder -> filter.contains(holder.key().identifier()) == whitelist)
+            .sorted(Comparator.comparing(holder -> holder.key().identifier()))
             .forEach(effects::add);
         return effects;
     }
@@ -136,11 +136,11 @@ public class JukeboxSongEffectManager {
     /**
      * 解析配置中的效果 ID，忽略非法条目。
      */
-    private static Set<ResourceLocation> collectFilter() {
+    private static Set<Identifier> collectFilter() {
         List<? extends String> configured = ChestCavityBeyondServerConfig.PORTABLE_JUKEBOX_EFFECT_FILTER.get();
-        Set<ResourceLocation> filter = new HashSet<>();
+        Set<Identifier> filter = new HashSet<>();
         for (String entry : configured) {
-            ResourceLocation location = ResourceLocation.tryParse(entry);
+            Identifier location = Identifier.tryParse(entry);
             if (location != null) {
                 filter.add(location);
             }
@@ -154,10 +154,10 @@ public class JukeboxSongEffectManager {
     private static int fingerprint(List<ResourceKey<JukeboxSong>> songs, List<Holder.Reference<MobEffect>> effects) {
         int result = 1;
         for (ResourceKey<JukeboxSong> song : songs) {
-            result = result * 31 + song.location().hashCode();
+            result = result * 31 + song.identifier().hashCode();
         }
         for (Holder.Reference<MobEffect> effect : effects) {
-            result = result * 31 + effect.key().location().hashCode();
+            result = result * 31 + effect.key().identifier().hashCode();
         }
         return result;
     }

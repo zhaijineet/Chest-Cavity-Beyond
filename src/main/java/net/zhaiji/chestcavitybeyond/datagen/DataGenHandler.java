@@ -8,7 +8,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.datagen.loot.ArchaeologyLootProvider;
@@ -20,30 +19,29 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class DataGenHandler {
-    public static void handlerGatherDataEvent(GatherDataEvent event) {
+    public static void handlerGatherDataEvent(GatherDataEvent.Client event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
-        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
 
         DatapackBuiltinEntriesProvider datapackBuiltinEntriesProvider = createDatapackBuiltinEntriesProvider(packOutput, lookupProvider);
 
-        generator.addProvider(event.includeServer(), datapackBuiltinEntriesProvider);
+        generator.addProvider(true, datapackBuiltinEntriesProvider);
         // 重新获取注册后的lookupProvider
         lookupProvider = datapackBuiltinEntriesProvider.getRegistryProvider();
-        generator.addProvider(event.includeServer(), new DamageTypeTagsProvider(packOutput, lookupProvider, existingFileHelper));
-        generator.addProvider(event.includeServer(), new RecipeProvider(packOutput, lookupProvider));
-        generator.addProvider(event.includeServer(), new ItemTagProvider(packOutput, lookupProvider, existingFileHelper));
-        generator.addProvider(event.includeServer(), new EntityTypeTagProvider(packOutput, lookupProvider, existingFileHelper));
-        generator.addProvider(event.includeServer(), new EnchantmentTagProvider(packOutput, lookupProvider, existingFileHelper));
-        generator.addProvider(event.includeServer(), new AllLootModifierProvider(packOutput, lookupProvider));
-        generator.addProvider(event.includeServer(), new LootTableProvider(packOutput, Set.of(),
+        generator.addProvider(true, new DamageTypeTagsProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new RecipeProvider.Runner(packOutput, lookupProvider));
+        generator.addProvider(true, new ItemTagProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new EntityTypeTagProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new EnchantmentTagProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new AllLootModifierProvider(packOutput, lookupProvider));
+        generator.addProvider(true, new LootTableProvider(packOutput, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(ArchaeologyLootProvider::new, LootContextParamSets.CHEST)), lookupProvider)
         );
 
-        generator.addProvider(event.includeClient(), new ItemModelProvider(packOutput, existingFileHelper));
-        generator.addProvider(event.includeClient(), new LanguageProvider(packOutput, LanguageProvider.EN_US));
-        generator.addProvider(event.includeClient(), new LanguageProvider(packOutput, LanguageProvider.ZH_CN));
+        generator.addProvider(true, new ItemModelProvider(packOutput));
+        generator.addProvider(true, new LanguageProvider(packOutput, LanguageProvider.EN_US));
+        generator.addProvider(true, new LanguageProvider(packOutput, LanguageProvider.ZH_CN));
 
     }
 

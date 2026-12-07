@@ -15,7 +15,7 @@ public class ChestCavityClientUtil {
      * @return 是否按下
      */
     public static boolean isKeyDown(int key) {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key);
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key);
     }
 
     public static boolean isKeyDown(InputConstants.Key key) {

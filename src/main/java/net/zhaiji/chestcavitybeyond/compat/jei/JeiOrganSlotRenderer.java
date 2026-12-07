@@ -1,12 +1,16 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
 import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -29,8 +33,21 @@ public class JeiOrganSlotRenderer implements IIngredientRenderer<ItemStack> {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, ItemStack itemStack) {
-        itemStackRenderer.render(guiGraphics, itemStack);
+    public void render(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int posX, int posY, IIngredientRenderContext context) {
+        itemStackRenderer.render(guiGraphics, itemStack,posX,posY,context);
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor guiGraphics, ItemStack itemStack) {
+        itemStackRenderer.render(guiGraphics, itemStack,0,0,IIngredientRenderContext.INGREDIENT);
+    }
+
+    @Override
+    public List<Component> getTooltip(ItemStack itemStack, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
+        JeiOrganTooltipContext.prepare(display, organIndex, itemStack);
+        List<Component> tooltip = itemStackRenderer.getTooltip(itemStack, tooltipContext,player,tooltipFlag);
+        JeiOrganTooltipContext.clear();
+        return tooltip;
     }
 
     @Override

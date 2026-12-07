@@ -41,7 +41,7 @@ public abstract class EnderManMixin extends Monster {
             method = "customServerAiStep",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;isDay()Z"
+                    target = "Lnet/minecraft/server/level/ServerLevel;isBrightOutside()Z"
             )
     )
     public boolean chestCavityBeyond$customServerAiStep(boolean original) {
@@ -52,12 +52,12 @@ public abstract class EnderManMixin extends Monster {
      * 换回父类逻辑，传送处理交给事件{@link CommonEventHandler#handlerLivingIncomingDamageEvent}
      */
     @Inject(
-            method = "hurt",
+            method = "hurtServer",
             at = @At("HEAD"),
             cancellable = true
     )
-    public void chestCavityBeyond$hurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(super.hurt(source, amount));
+    public void chestCavityBeyond$hurt(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(super.hurtServer(level, source, amount));
     }
 
     @Mixin(EnderMan.EndermanLookForPlayerGoal.class)

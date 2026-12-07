@@ -1,5 +1,7 @@
 package net.zhaiji.chestcavitybeyond.event;
 
+import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
+import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
@@ -28,6 +30,9 @@ public class CommonEventManager {
     }
 
     public static void gameBusListener(IEventBus gameBus) {
+        gameBus.addListener(DefaultDataComponentsBoundEvent.class, event -> {
+            if (event.shouldUpdateStaticData()) ChestCavityTypeManager.rebuildDefaultAttributes();
+        });
         gameBus.addListener(CommonEventHandler::handlerEntityJoinLevelEvent);
         gameBus.addListener(CommonEventHandler::handlerServerStartedEvent);
         gameBus.addListener(CommonEventHandler::handlerPlayerEvent$PlayerLoggedInEvent);

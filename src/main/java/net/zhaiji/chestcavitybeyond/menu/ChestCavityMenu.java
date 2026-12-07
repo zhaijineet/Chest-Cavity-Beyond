@@ -13,7 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySize;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.register.InitMenuType;
@@ -61,7 +61,7 @@ public class ChestCavityMenu extends AbstractContainerMenu {
         int rows = size.getRows();
         for (int i = 0; i < rows; ++i) {
             for (int j = 0; j < 9; ++j) {
-                addSlot(new SlotItemHandler(data, j + i * 9, 8 + j * 18, 18 + i * 18));
+                addSlot(new ResourceHandlerSlot(data, data::set, j + i * 9, 8 + j * 18, 18 + i * 18));
             }
         }
 
@@ -109,10 +109,6 @@ public class ChestCavityMenu extends AbstractContainerMenu {
             } else {
                 slot.setChanged();
             }
-            // 因为moveItemStackTo使用shrink减少物品数量，所以当选择的是胸腔槽位时，需要额外更新器官
-            if (index < chestCavitySlots) {
-                ChestCavityUtil.changeOrgan(data, index, itemstack, itemstack1);
-            }
         }
         return itemstack;
     }
@@ -129,7 +125,7 @@ public class ChestCavityMenu extends AbstractContainerMenu {
                 SoundEvents.CHEST_CLOSE,
                 player.getSoundSource(),
                 0.5F,
-                level.random.nextFloat() * 0.1F + 0.9F
+                level.getRandom().nextFloat() * 0.1F + 0.9F
             );
         }
         // 触发胸腔关闭回调
@@ -137,7 +133,7 @@ public class ChestCavityMenu extends AbstractContainerMenu {
         // 术后缝合：为目标恢复生命值，并对开胸器施加1秒冷却
         if (!level.isClientSide() && postoperativeSutureLevel > 0 && entity.isAlive()) {
             entity.heal(postoperativeSutureLevel);
-            player.getCooldowns().addCooldown(opener, 20);
+            player.getCooldowns().addCooldown(opener.getDefaultInstance(), 20);
         }
     }
 
@@ -147,7 +143,7 @@ public class ChestCavityMenu extends AbstractContainerMenu {
         return player.level().isClientSide()
                || entity.isAlive()
                   // 最大距离为实体交互距离的2倍
-                  && player.canInteractWithEntity(entity, player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) * 2)
+                  && player.isWithinEntityInteractionRange(entity, player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) * 2)
                   // 且当前还能开胸，但创造模式跳过检测
                   && (player.isCreative() || data.getType().canOpen(player, entity));
     }

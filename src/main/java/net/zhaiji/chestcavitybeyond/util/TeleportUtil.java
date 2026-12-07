@@ -19,8 +19,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
-import net.zhaiji.chestcavitybeyond.compat.CompatManager;
-import net.zhaiji.chestcavitybeyond.compat.SableCompat;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -47,7 +45,7 @@ public class TeleportUtil {
         double y = entity.getY() + (entity.getRandom().nextInt((int) distance) - distance / 2);
         double z = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * distance;
         BlockPos.MutableBlockPos mutableblockpos = new BlockPos.MutableBlockPos(x, y, z);
-        while (mutableblockpos.getY() > level.getMinBuildHeight() && !level.getBlockState(mutableblockpos).blocksMotion()) {
+        while (mutableblockpos.getY() > level.getMinY() && !level.getBlockState(mutableblockpos).blocksMotion()) {
             mutableblockpos.move(Direction.DOWN);
         }
         BlockState blockstate = level.getBlockState(mutableblockpos);
@@ -136,10 +134,6 @@ public class TeleportUtil {
                     targetPos = targetPos.below();
                 }
             }
-        }
-        // 若命中 sable 结构（坐标远超视线距离 → clip 返回了 plot 空间坐标），委托 SableCompat 处理
-        if (CompatManager.SABLE_LOADED && targetPos != null && from.distanceToSqr(targetPos.getCenter()) > ender * ender * 4) {
-            return SableCompat.teleportSable(level, from, targetPos, blockHitResult, lookAngle, ender);
         }
         // 如果目标距离很近，尝试穿墙传送
         if (from.distanceToSqr(blockHitResult.getLocation()) < 9) {

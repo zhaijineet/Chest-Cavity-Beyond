@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.zhaiji.chestcavitybeyond.api.JukeboxEffectFilterMode;
@@ -90,7 +90,7 @@ public class ChestCavityBeyondServerConfig {
             "portableJukeboxEffectFilter",
             List.of(),
             () -> "minecraft:wither",
-            entry -> entry instanceof String value && ResourceLocation.tryParse(value) != null
+            entry -> entry instanceof String value && Identifier.tryParse(value) != null
         );
 
     public static final ModConfigSpec.IntValue GUARDIAN_LASER_DISTANCE = BUILDER

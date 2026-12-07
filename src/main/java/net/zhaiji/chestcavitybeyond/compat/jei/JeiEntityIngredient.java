@@ -3,13 +3,13 @@ package net.zhaiji.chestcavitybeyond.compat.jei;
 import com.mojang.serialization.Codec;
 import mezz.jei.api.ingredients.IIngredientType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 
 import java.util.Objects;
 
-public record JeiEntityIngredient(ResourceLocation entityTypeResourceLocation) {
+public record JeiEntityIngredient(Identifier entityTypeIdentifier) {
     public static final IIngredientType<JeiEntityIngredient> TYPE = new IIngredientType<>() {
         @Override
         public Class<? extends JeiEntityIngredient> getIngredientClass() {
@@ -28,25 +28,25 @@ public record JeiEntityIngredient(ResourceLocation entityTypeResourceLocation) {
     );
 
     public JeiEntityIngredient {
-        Objects.requireNonNull(entityTypeResourceLocation, "entityTypeResourceLocation");
-        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(entityTypeResourceLocation)) {
-            throw new IllegalArgumentException("Unknown entity type: " + entityTypeResourceLocation);
+        Objects.requireNonNull(entityTypeIdentifier, "entityTypeIdentifier");
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(entityTypeIdentifier)) {
+            throw new IllegalArgumentException("Unknown entity type: " + entityTypeIdentifier);
         }
     }
 
     public JeiEntityIngredient(EntityType<?> entityType) {
-        this(getEntityTypeResourceLocation(entityType));
+        this(getEntityTypeIdentifier(entityType));
     }
 
-    private static ResourceLocation getEntityTypeResourceLocation(EntityType<?> entityType) {
+    private static Identifier getEntityTypeIdentifier(EntityType<?> entityType) {
         Objects.requireNonNull(entityType, "entityType");
         return BuiltInRegistries.ENTITY_TYPE.getResourceKey(entityType)
             .orElseThrow(() -> new IllegalArgumentException("Unregistered entity type: " + entityType))
-            .location();
+            .identifier();
     }
 
     public EntityType<?> entityType() {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(entityTypeResourceLocation)
-            .orElseThrow(() -> new IllegalStateException("Unknown entity type: " + entityTypeResourceLocation));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(entityTypeIdentifier)
+            .orElseThrow(() -> new IllegalStateException("Unknown entity type: " + entityTypeIdentifier));
     }
 }

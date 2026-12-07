@@ -1,5 +1,6 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
+import net.minecraft.core.Holder;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -16,7 +17,7 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -60,7 +61,7 @@ public class ChestCavityTypeCategory extends AbstractRecipeCategory<ChestCavityT
         backgrounds = new IDrawable[4];
         for (int i = 0; i < 4; i++) {
             int rows = i + 3;
-            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+            Identifier texture = Identifier.fromNamespaceAndPath(
                 ChestCavityBeyond.MOD_ID,
                 "textures/gui/jei/jei_chest_cavity_" + rows + ".png"
             );
@@ -89,7 +90,7 @@ public class ChestCavityTypeCategory extends AbstractRecipeCategory<ChestCavityT
         return JeiEntityCache.getOrCreate(entityType)
             .map(LivingEntity::getPickResult)
             .orElseGet(() -> {
-                SpawnEggItem spawnEgg = SpawnEggItem.byId(entityType);
+                var spawnEgg = SpawnEggItem.byId(entityType).map(Holder::value).orElse(null);
                 return spawnEgg != null ? spawnEgg.getDefaultInstance() : ItemStack.EMPTY;
             });
     }
@@ -111,9 +112,9 @@ public class ChestCavityTypeCategory extends AbstractRecipeCategory<ChestCavityT
                     int slotX = ChestCavityPageScrollWidget.getOrganSlotX(column);
                     int slotY = ChestCavityPageScrollWidget.getOrganSlotY(row);
                     ItemStack organStack = organ.getDefaultInstance();
-                    organInputs.addItemStack(organStack);
+                    organInputs.add(organStack);
                     IRecipeSlotBuilder slotBuilder = builder.addOutputSlot(slotX, slotY)
-                        .addItemStack(organStack)
+                        .add(organStack)
                         .setCustomRenderer(
                             VanillaTypes.ITEM_STACK,
                             new JeiOrganSlotRenderer(itemStackRenderer, display, index)
@@ -143,16 +144,16 @@ public class ChestCavityTypeCategory extends AbstractRecipeCategory<ChestCavityT
 
             JeiEntityIngredient entityIngredient = new JeiEntityIngredient(entityType);
             builder.addSlot(RecipeIngredientRole.INPUT, slotX, slotY)
-                .addIngredient(JeiEntityIngredient.TYPE, entityIngredient)
+                .add(JeiEntityIngredient.TYPE, entityIngredient)
                 .setCustomRenderer(JeiEntityIngredient.TYPE, entityRecipeSlotRenderer)
                 .setSlotName(ENTITY_SLOT_PREFIX + i);
             builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                .addIngredient(JeiEntityIngredient.TYPE, entityIngredient);
+                .add(JeiEntityIngredient.TYPE, entityIngredient);
 
             ItemStack entityItemStack = resolveEntityItemStack(entityType);
             if (!entityItemStack.isEmpty()) {
-                builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStack(entityItemStack);
-                builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStack(entityItemStack);
+                builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).add(entityItemStack);
+                builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(entityItemStack);
             }
         }
     }
@@ -194,7 +195,7 @@ public class ChestCavityTypeCategory extends AbstractRecipeCategory<ChestCavityT
     }
 
     @Override
-    public ResourceLocation getRegistryName(ChestCavityTypeDisplay display) {
+    public Identifier getIdentifier(ChestCavityTypeDisplay display) {
         return display.typeId();
     }
 }

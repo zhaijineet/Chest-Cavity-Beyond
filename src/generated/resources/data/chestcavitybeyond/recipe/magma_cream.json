@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "chestcavitybeyond:magma_cube_core"
-    }
+    "chestcavitybeyond:magma_cube_core"
   ],
   "result": {
     "count": 2,

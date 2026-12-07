@@ -40,7 +40,6 @@ public class PortableJukeboxTask implements IChestCavityTask {
     private final Holder<MobEffect> effect;
     private final int totalTicks;
     // 用于识别器官是否被替换。
-    private final ItemStack startStack;
     private int elapsedTicks;
     private boolean shouldRemove;
 
@@ -56,7 +55,6 @@ public class PortableJukeboxTask implements IChestCavityTask {
         this.songKey = songKey;
         this.effect = effect;
         this.totalTicks = totalTicks;
-        startStack = data.getStackInSlot(slot);
     }
 
     public int getSlot() {
@@ -104,18 +102,18 @@ public class PortableJukeboxTask implements IChestCavityTask {
         return shouldRemove || elapsedTicks >= totalTicks || entity.isRemoved();
     }
 
-    // 槽位越界或器官引用被替换时返回空栈。
+    // 移除器官时由 removed 回调结束播放。
     private ItemStack currentStack() {
         if (slot < 0 || slot >= data.getSlots()) return ItemStack.EMPTY;
-        ItemStack stack = data.getStackInSlot(slot);
-        return stack == startStack ? stack : ItemStack.EMPTY;
+        return data.getStackInSlot(slot);
     }
 
     // 向宿主所在维度广播，使未追踪宿主的玩家走近后也能听到并保持播放进度。
     private void sendPlayPacket(LivingEntity entity) {
         if (!(entity.level() instanceof ServerLevel serverLevel)) return;
-        Registry<JukeboxSong> registry = serverLevel.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG);
-        if (!(registry.get(songKey) instanceof JukeboxSong song)) return;
+        Registry<JukeboxSong> registry = serverLevel.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG);
+        JukeboxSong song = registry.get(songKey).map(Holder::value).orElse(null);
+        if (song == null) return;
         PacketDistributor.sendToPlayersInDimension(
             serverLevel,
             new PlayJukeboxSongPacket(entity.getId(), slot, registry.getId(song), totalTicks)

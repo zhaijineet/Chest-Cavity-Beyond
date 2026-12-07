@@ -1,12 +1,10 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /**
  * 在 JEI 页面槽位内渲染生物 3D 模型，尺寸按碰撞箱统一基准缩放，头部跟随鼠标转动
@@ -30,7 +28,7 @@ public class JeiEntitySlotRenderer {
         int slotY,
         int slotSize,
         int margin,
-        GuiGraphics guiGraphics,
+        GuiGraphicsExtractor guiGraphics,
         double mouseX,
         double mouseY
     ) {
@@ -41,49 +39,14 @@ public class JeiEntitySlotRenderer {
             scale *= 2F;
         }
 
-        float centerX = slotX + slotSize / 2.0F;
-        float centerY = slotY + slotSize / 2.0F;
-
-        float angleX = (float) Math.atan((centerX - mouseX) / 40.0F);
-        float angleY = (float) Math.atan((centerY - mouseY) / 40.0F);
-
-        Quaternionf poseRotation = new Quaternionf().rotateZ((float) Math.PI);
-        Quaternionf cameraOrientation = new Quaternionf().rotateX(angleY * 20.0F * (float) (Math.PI / 180.0));
-        poseRotation.mul(cameraOrientation);
-
-        float prevBodyRot = livingEntity.yBodyRot;
-        float prevBodyRotO = livingEntity.yBodyRotO;
-        float prevYRot = livingEntity.getYRot();
-        float prevXRot = livingEntity.getXRot();
-        float prevHeadRotO = livingEntity.yHeadRotO;
-        float prevHeadRot = livingEntity.yHeadRot;
-
-        livingEntity.yBodyRot = 180.0F + angleX * 20.0F;
-        livingEntity.yBodyRotO = livingEntity.yBodyRot;
-        livingEntity.setYRot(180.0F + angleX * 40.0F);
-        livingEntity.setXRot(-angleY * 20.0F);
-        livingEntity.yHeadRot = livingEntity.getYRot();
-        livingEntity.yHeadRotO = livingEntity.getYRot();
-
-        float entityScale = livingEntity.getScale();
-        Vector3f translate = new Vector3f(0.0F, livingEntity.getBbHeight() / 2.0F + 0.0625F * entityScale, 0.0F);
-        float renderScale = scale / entityScale;
-
-        // 鱼等水生生物不在水中时渲染器会旋转90度侧躺，渲染前临时标记为在水中
-        boolean prevWasTouchingWater = livingEntity.wasTouchingWater;
+        boolean wasTouchingWater = livingEntity.wasTouchingWater;
         livingEntity.wasTouchingWater = true;
-
-        InventoryScreen.renderEntityInInventory(
-            guiGraphics, centerX, centerY, renderScale, translate, poseRotation, cameraOrientation, livingEntity
-        );
-
-        livingEntity.wasTouchingWater = prevWasTouchingWater;
-        livingEntity.yBodyRot = prevBodyRot;
-        livingEntity.yBodyRotO = prevBodyRotO;
-        livingEntity.setYRot(prevYRot);
-        livingEntity.setXRot(prevXRot);
-        livingEntity.yHeadRotO = prevHeadRotO;
-        livingEntity.yHeadRot = prevHeadRot;
+        try {
+            InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, slotX, slotY, slotX + slotSize,
+                    slotY + slotSize, Math.max(1, Math.round(scale)), 0.0625F, (float) mouseX, (float) mouseY, livingEntity);
+        } finally {
+            livingEntity.wasTouchingWater = wasTouchingWater;
+        }
     }
 
     /**

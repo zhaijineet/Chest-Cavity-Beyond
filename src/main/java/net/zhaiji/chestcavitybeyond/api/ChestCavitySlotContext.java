@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond.api;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public record ChestCavitySlotContext(
     @Nullable ChestCavityData data,
-    ResourceLocation id,
+    Identifier id,
     int index,
     ItemStack stack
 ) {

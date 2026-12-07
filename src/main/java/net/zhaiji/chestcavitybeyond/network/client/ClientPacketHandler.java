@@ -38,7 +38,7 @@ public class ClientPacketHandler {
 
     public static void handlerPlayJukeboxSongPacket(Player player, PlayJukeboxSongPacket packet) {
         Level level = player.level();
-        Registry<JukeboxSong> registry = level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG);
+        Registry<JukeboxSong> registry = level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG);
         if (!(registry.byId(packet.songId()) instanceof JukeboxSong song)) return;
         registry.getResourceKey(song).ifPresent(songKey -> {
             // 未追踪宿主时仍创建实例，由音效自身惰性解析宿主并继续计时。
@@ -77,7 +77,7 @@ public class ClientPacketHandler {
             component = Component.translatable("message." + ChestCavityBeyond.MOD_ID + ".healthy");
         }
         minecraft.gui.setOverlayMessage(component, false);
-        minecraft.getNarrator().sayNow(component);
+        minecraft.getNarrator().saySystemNow(component);
     }
 
     public static void handlerUnopenableCavityMessagePacket(UnopenableChestCavityMessagePacket packet) {
@@ -94,7 +94,7 @@ public class ClientPacketHandler {
             }
         }
         minecraft.gui.setOverlayMessage(component, false);
-        minecraft.getNarrator().sayNow(component);
+        minecraft.getNarrator().saySystemNow(component);
     }
 
     /**
@@ -106,7 +106,7 @@ public class ClientPacketHandler {
             ChestCavityData data = ChestCavityUtil.getData(entity);
             int slot = packet.slot();
             if (slot >= 0 && slot < data.getSlots()) {
-                data.getOrgans().set(slot, packet.stack());
+                data.setStackInSlot(slot, packet.stack(), false);
             }
         }
     }

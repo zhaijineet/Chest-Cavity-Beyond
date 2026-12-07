@@ -2,11 +2,15 @@ package net.zhaiji.chestcavitybeyond.compat.jei;
 
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -30,7 +34,25 @@ public final class JeiEntityRecipeSlotRenderer implements IIngredientRenderer<Je
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, JeiEntityIngredient ingredient) {
+    public void render(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient, int posX, int posY, IIngredientRenderContext context) {
+        JeiEntityCache.getOrCreate(ingredient.entityType())
+                .ifPresentOrElse(
+                        livingEntity -> JeiEntitySlotRenderer.render(
+                                livingEntity,
+                                0,
+                                0,
+                                ChestCavityPageScrollWidget.ENTITY_SLOT_SIZE,
+                                ChestCavityPageScrollWidget.ENTITY_RENDER_MARGIN,
+                                guiGraphics,
+                                mouseX,
+                                mouseY
+                        ),
+                        () -> renderFallback(guiGraphics, ingredient)
+                );
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient) {
         JeiEntityCache.getOrCreate(ingredient.entityType())
             .ifPresentOrElse(
                 livingEntity -> JeiEntitySlotRenderer.render(
@@ -47,7 +69,7 @@ public final class JeiEntityRecipeSlotRenderer implements IIngredientRenderer<Je
             );
     }
 
-    private void renderFallback(GuiGraphics guiGraphics, JeiEntityIngredient ingredient) {
+    private void renderFallback(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient) {
         int slotSize = ChestCavityPageScrollWidget.ENTITY_SLOT_SIZE;
         int itemSlotSize = ChestCavityPageScrollWidget.SLOT_SIZE;
         int backgroundOffset = (slotSize - itemSlotSize) / 2 - 1;
@@ -58,7 +80,13 @@ public final class JeiEntityRecipeSlotRenderer implements IIngredientRenderer<Je
         int textWidth = font.width(entityName);
         int textX = (slotSize - textWidth) / 2;
         int textY = (slotSize - font.lineHeight) / 2;
-        guiGraphics.drawString(font, entityName, textX, textY, 0xFFFFFF, false);
+        guiGraphics.text(font, entityName, textX, textY, 0xFFFFFF, false);
+    }
+
+
+    @Override
+    public List<Component> getTooltip(JeiEntityIngredient ingredient, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
+        return JeiEntityIngredientRenderer.createTooltip(ingredient);
     }
 
     @Override

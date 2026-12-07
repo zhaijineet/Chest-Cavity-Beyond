@@ -1,31 +1,31 @@
 package net.zhaiji.chestcavitybeyond.manager;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.animal.Ocelot;
-import net.minecraft.world.entity.animal.PolarBear;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.animal.SnowGolem;
-import net.minecraft.world.entity.animal.Turtle;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.feline.Ocelot;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.turtle.Turtle;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.goat.Goat;
-import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Blaze;
-import net.minecraft.world.entity.monster.CaveSpider;
+import net.minecraft.world.entity.monster.spider.CaveSpider;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -36,9 +36,9 @@ import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.Slime;
-import net.minecraft.world.entity.monster.Spider;
-import net.minecraft.world.entity.monster.WitherSkeleton;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.Items;
@@ -51,9 +51,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class ChestCavityTypeManager {
-    public static final Map<ResourceLocation, ChestCavityType> CHEST_CAVITY_TYPE_REGISTRY = new LinkedHashMap<>();
+    public static final Map<Identifier, ChestCavityType> CHEST_CAVITY_TYPE_REGISTRY = new LinkedHashMap<>();
 
     public static final Map<EntityType<? extends LivingEntity>, ChestCavityType> ENTITY_CHEST_CAVITY_TYPE_MAP = new LinkedHashMap<>();
+    private static boolean componentsBound;
 
     public static final ChestCavityType HUMAN = register(ChestCavityBeyond.of("human"))
         .setFirstRow(0, InitItem.MUSCLE.get())
@@ -1071,7 +1072,7 @@ public class ChestCavityTypeManager {
         if (type == null) {
             EntityType<? extends LivingEntity> entityType = (EntityType<? extends LivingEntity>) entity.getType();
             // 数据驱动的两栖声明，优先于全部 instanceof 推断
-            if (entityType.is(EntityTypeTagManager.AMPHIBIOUS)) {
+            if (entityType.builtInRegistryHolder().is(EntityTypeTagManager.AMPHIBIOUS)) {
                 return registerEntity(entityType, AMPHIBIOUS);
             }
             // 以下为 instanceof 回退检测，子类必须在父类之前
@@ -1101,11 +1102,11 @@ public class ChestCavityTypeManager {
                 return registerEntity(entityType, SPIDER);
             }
             // 节肢生物
-            if (entityType.is(EntityTypeTags.ARTHROPOD)) {
+            if (entityType.builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD)) {
                 return registerEntity(entityType, ARTHROPOD);
             }
             // 亡灵
-            if (entity instanceof Zombie || entityType.is(EntityTypeTags.UNDEAD)) {
+            if (entity instanceof Zombie || entityType.builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
                 return registerEntity(entityType, UNDEAD);
             }
             // 苦力怕
@@ -1226,7 +1227,7 @@ public class ChestCavityTypeManager {
      * @param name 名字
      * @return 胸腔类型
      */
-    public static ChestCavityType getType(ResourceLocation name) {
+    public static ChestCavityType getType(Identifier name) {
         // 找不到就返回人类器官
         return CHEST_CAVITY_TYPE_REGISTRY.getOrDefault(name, HUMAN);
     }
@@ -1239,8 +1240,14 @@ public class ChestCavityTypeManager {
      * @return 胸腔类型
      */
     public static synchronized ChestCavityType registerEntity(EntityType<? extends LivingEntity> entityType, ChestCavityType chestCavityType) {
-        ENTITY_CHEST_CAVITY_TYPE_MAP.put(entityType, chestCavityType.builder(entityType));
+        if (componentsBound) chestCavityType.builder(entityType);
+        ENTITY_CHEST_CAVITY_TYPE_MAP.put(entityType, chestCavityType);
         return chestCavityType;
+    }
+
+    public static synchronized void rebuildDefaultAttributes() {
+        ENTITY_CHEST_CAVITY_TYPE_MAP.forEach((entityType, type) -> type.builder(entityType));
+        componentsBound = true;
     }
 
     /**
@@ -1252,7 +1259,7 @@ public class ChestCavityTypeManager {
      * @param entityTypeId    实体类型的注册名
      * @param chestCavityType 要分配的胸腔类型
      */
-    public static void registerEntity(ResourceLocation entityTypeId, ChestCavityType chestCavityType) {
+    public static void registerEntity(Identifier entityTypeId, ChestCavityType chestCavityType) {
         BuiltInRegistries.ENTITY_TYPE.getOptional(entityTypeId)
             .ifPresent(entityType -> registerEntity((EntityType<? extends LivingEntity>) entityType, chestCavityType));
     }
@@ -1263,7 +1270,7 @@ public class ChestCavityTypeManager {
      * @param name 类型名称
      * @return 胸腔类型
      */
-    public static ChestCavityType register(ResourceLocation name) {
+    public static ChestCavityType register(Identifier name) {
         ChestCavityType chestCavityType = new ChestCavityType();
         chestCavityType.setId(name);
         CHEST_CAVITY_TYPE_REGISTRY.put(name, chestCavityType);

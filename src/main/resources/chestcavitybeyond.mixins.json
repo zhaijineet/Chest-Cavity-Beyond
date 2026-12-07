@@ -1,10 +1,11 @@
 {
   "required": true,
   "package": "net.zhaiji.chestcavitybeyond.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AllayMixin",
     "AnvilMenuMixin",
+    "ApplyStatusEffectsConsumeEffectMixin",
     "AreaEffectCloudMixin",
     "BlazeMixin",
     "BlazeMixin$BlazeAttackGoalMixin",
@@ -19,6 +20,7 @@
     "EnderManMixin",
     "EnderManMixin$EndermanLookForPlayerGoalMixin",
     "FoodDataMixin",
+    "FoodPropertiesMixin",
     "GhastShootFireballGoalMixin",
     "GuardianMixin",
     "GuardianMixin$GuardianAttackGoalMixin",

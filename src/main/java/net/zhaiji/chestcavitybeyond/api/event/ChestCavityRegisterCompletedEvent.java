@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond.api.event;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.Event;
@@ -16,7 +16,7 @@ public class ChestCavityRegisterCompletedEvent extends Event implements IModBusE
      *
      * @return 胸腔类型注册表
      */
-    public Map<ResourceLocation, ChestCavityType> getChestCavityTypeRegistry() {
+    public Map<Identifier, ChestCavityType> getChestCavityTypeRegistry() {
         return ChestCavityTypeManager.CHEST_CAVITY_TYPE_REGISTRY;
     }
 

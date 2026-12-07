@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:jukebox"
-    }
+    "minecraft:jukebox"
   ],
   "result": {
-    "count": 1,
     "id": "chestcavitybeyond:portable_jukebox"
   }
 }

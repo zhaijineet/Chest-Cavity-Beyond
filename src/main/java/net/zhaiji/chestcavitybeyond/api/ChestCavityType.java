@@ -4,7 +4,7 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -35,8 +35,8 @@ public class ChestCavityType {
     private final Map<EntityType<?>, Map<Holder<Attribute>, List<AttributeModifier>>> defaultModifiers = new HashMap<>();
     private final Map<Item, List<AttributeBonus>> attributeBonuses = new HashMap<>();
     private final List<AttributeBonus> typeDefaultBonuses = new ArrayList<>();
-    private final Map<ResourceLocation, Map<Predicate<ChestCavitySlotContext>, Function<ChestCavitySlotContext, ItemStack>>> conversionMap = new HashMap<>();
-    private ResourceLocation id;
+    private final Map<Identifier, Map<Predicate<ChestCavitySlotContext>, Function<ChestCavitySlotContext, ItemStack>>> conversionMap = new HashMap<>();
+    private Identifier id;
     private ChestCavitySize size = ChestCavitySize.ROW_3;
     private boolean needBreath = true;
     private boolean needHealth = true;
@@ -78,7 +78,7 @@ public class ChestCavityType {
         double value = (baseValue + sumAddValue) * (1 + sumMultipliedBase) * productMultipliedTotal;
         defaultMap.put(attribute, value);
         // 当属性不是本模组添加的属性时，按操作类型分别配平
-        if (!attribute.getKey().location().getNamespace().equals(ChestCavityBeyond.MOD_ID)) {
+        if (!attribute.getKey().identifier().getNamespace().equals(ChestCavityBeyond.MOD_ID)) {
             List<AttributeModifier> compensations = new ArrayList<>();
             if (sumAddValue != 0) {
                 compensations.add(OrganAttributeUtil.createAddValueModifier("default_value", -sumAddValue));
@@ -99,21 +99,21 @@ public class ChestCavityType {
     /**
      * 获取胸腔类型翻译键
      */
-    public static String getTranslationKey(ResourceLocation typeId) {
+    public static String getTranslationKey(Identifier typeId) {
         return "chest_cavity_type." + typeId.getNamespace() + "." + typeId.getPath();
     }
 
     /**
      * 获取胸腔类型的注册名
      */
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 
     /**
      * 设置胸腔类型的注册名
      */
-    public ChestCavityType setId(ResourceLocation id) {
+    public ChestCavityType setId(Identifier id) {
         this.id = id;
         return this;
     }
@@ -174,7 +174,7 @@ public class ChestCavityType {
         unopenableMessage = copyTarget.unopenableMessage;
         size = copyTarget.size;
         // 深拷贝 conversionMap：内层 Map 需要独立副本，防止子类型修改影响父类型
-        for (Map.Entry<ResourceLocation, Map<Predicate<ChestCavitySlotContext>, Function<ChestCavitySlotContext, ItemStack>>> entry : copyTarget.conversionMap.entrySet()) {
+        for (Map.Entry<Identifier, Map<Predicate<ChestCavitySlotContext>, Function<ChestCavitySlotContext, ItemStack>>> entry : copyTarget.conversionMap.entrySet()) {
             conversionMap.put(entry.getKey(), new HashMap<>(entry.getValue()));
         }
         return this;
@@ -413,7 +413,7 @@ public class ChestCavityType {
             Item organItem = organs.get(i);
             if (organItem == Items.AIR) continue;
             ItemStack organ = organItem.getDefaultInstance();
-            ResourceLocation slotId = ChestCavityUtil.getSlotId(i);
+            Identifier slotId = ChestCavityUtil.getSlotId(i);
             // 器官默认属性
             modifierMultimap.putAll(
                 ChestCavityUtil.getOrganCap(organ)
@@ -509,7 +509,7 @@ public class ChestCavityType {
      * @param to           转换后的器官
      * @return 胸腔类型
      */
-    public ChestCavityType addConversion(ResourceLocation targetTypeId, Item from, Item to) {
+    public ChestCavityType addConversion(Identifier targetTypeId, Item from, Item to) {
         conversionMap.computeIfAbsent(targetTypeId, k -> new HashMap<>())
             .put(context -> context.stack().is(from), context -> to.getDefaultInstance());
         return this;
@@ -523,7 +523,7 @@ public class ChestCavityType {
      * @param to           转换后的器官物品栈（保留 NBT/组件）
      * @return 胸腔类型
      */
-    public ChestCavityType addConversion(ResourceLocation targetTypeId, Item from, ItemStack to) {
+    public ChestCavityType addConversion(Identifier targetTypeId, Item from, ItemStack to) {
         conversionMap.computeIfAbsent(targetTypeId, k -> new HashMap<>())
             .put(context -> context.stack().is(from), context -> to.copy());
         return this;
@@ -537,7 +537,7 @@ public class ChestCavityType {
      * @param to           转换后的器官
      * @return 胸腔类型
      */
-    public ChestCavityType addConversion(ResourceLocation targetTypeId, Predicate<ChestCavitySlotContext> condition, Item to) {
+    public ChestCavityType addConversion(Identifier targetTypeId, Predicate<ChestCavitySlotContext> condition, Item to) {
         conversionMap.computeIfAbsent(targetTypeId, k -> new HashMap<>())
             .put(condition, context -> to.getDefaultInstance());
         return this;
@@ -551,7 +551,7 @@ public class ChestCavityType {
      * @param to           转换后的器官物品栈（保留 NBT/组件）
      * @return 胸腔类型
      */
-    public ChestCavityType addConversion(ResourceLocation targetTypeId, Predicate<ChestCavitySlotContext> condition, ItemStack to) {
+    public ChestCavityType addConversion(Identifier targetTypeId, Predicate<ChestCavitySlotContext> condition, ItemStack to) {
         conversionMap.computeIfAbsent(targetTypeId, k -> new HashMap<>())
             .put(condition, context -> to.copy());
         return this;
@@ -572,7 +572,7 @@ public class ChestCavityType {
      * @return 胸腔类型
      */
     public ChestCavityType addConversion(
-        ResourceLocation targetTypeId,
+        Identifier targetTypeId,
         Predicate<ChestCavitySlotContext> condition,
         Function<ChestCavitySlotContext, ItemStack> converter
     ) {
@@ -588,7 +588,7 @@ public class ChestCavityType {
      * @param targetTypeId 目标胸腔类型的注册名
      * @return 转换后的 ItemStack，无匹配则返回 {@code context.stack()}（保持不变）
      */
-    public ItemStack getConversionResult(ChestCavitySlotContext context, ResourceLocation targetTypeId) {
+    public ItemStack getConversionResult(ChestCavitySlotContext context, Identifier targetTypeId) {
         Map<Predicate<ChestCavitySlotContext>, Function<ChestCavitySlotContext, ItemStack>> targetMap = conversionMap.get(targetTypeId);
         if (targetMap != null) {
             for (Map.Entry<Predicate<ChestCavitySlotContext>, Function<ChestCavitySlotContext, ItemStack>> entry : targetMap.entrySet()) {
@@ -606,7 +606,7 @@ public class ChestCavityType {
      * @param targetTypeId 目标胸腔类型的注册名
      * @return 胸腔类型
      */
-    public ChestCavityType clearConversions(ResourceLocation targetTypeId) {
+    public ChestCavityType clearConversions(Identifier targetTypeId) {
         conversionMap.remove(targetTypeId);
         return this;
     }

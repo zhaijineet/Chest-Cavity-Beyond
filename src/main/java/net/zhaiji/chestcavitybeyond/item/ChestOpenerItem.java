@@ -1,10 +1,10 @@
 package net.zhaiji.chestcavitybeyond.item;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,16 +41,11 @@ public class ChestOpenerItem extends Item {
         this.baseDamage = baseDamage;
     }
 
-    @Override
-    public int getEnchantmentValue(ItemStack stack) {
-        return 14;
-    }
-
     /**
      * 打开生物胸腔
      */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
         HitResult hitResult = ProjectileUtil.getHitResultOnViewVector(
             player,
@@ -67,12 +62,12 @@ public class ChestOpenerItem extends Item {
                 if (player instanceof ServerPlayer serverPlayer) {
                     PacketDistributor.sendToPlayer(serverPlayer, new UnopenableChestCavityMessagePacket(target.getId()));
                 }
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             }
             boolean isOwner = target instanceof OwnableEntity ownable && ownable.getOwner() == player;
             int safeSurgeryLevel = EnchantmentUtil.getEnchantmentLevel(level, stack, InitEnchantment.SAFE_SURGERY);
             if (!player.isCreative() && isOwner && !(safeSurgeryLevel == 0 || (safeSurgeryLevel == 1 && player.isShiftKeyDown()))) {
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             }
             boolean canOpenCavity = player.isCreative() || isOwner || EnchantmentUtil.canOpenChestCavity(
                 level,
@@ -88,7 +83,7 @@ public class ChestOpenerItem extends Item {
                 if (EnchantmentUtil.getEnchantmentLevel(level, stack, InitEnchantment.HYDRAULIC_CLAMP) > 0) {
                     hasChestPlate = !EnchantmentUtil.applyHydraulicClamp(level, stack, target);
                     // 触发液压钳，添加3秒冷却
-                    player.getCooldowns().addCooldown(this, 60);
+                    player.getCooldowns().addCooldown(stack, 60);
                 }
             }
             if ((!canOpenCavity && !hasDoor) || (hasChestPlate && !player.isCreative())) {
@@ -96,12 +91,12 @@ public class ChestOpenerItem extends Item {
                     PacketDistributor.sendToPlayer(serverPlayer, new ChestOpenerMessagePacket(hasChestPlate));
                 } else {
                     if (hasChestPlate) {
-                        player.playNotifySound(SoundEvents.CHAIN_HIT, player.getSoundSource(), 0.75F, 1);
+                        level.playLocalSound(player, SoundEvents.CHAIN_HIT, player.getSoundSource(), 0.75F, 1);
                     } else {
-                        player.playNotifySound(SoundEvents.ARMOR_EQUIP_TURTLE.value(), player.getSoundSource(), 0.75F, 1);
+                        level.playLocalSound(player, SoundEvents.ARMOR_EQUIP_TURTLE.value(), player.getSoundSource(), 0.75F, 1);
                     }
                 }
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             } else {
                 if (!hasDoor && !player.isCreative()) target.hurt(source, damage);
                 if (target.isAlive()) {
@@ -119,17 +114,13 @@ public class ChestOpenerItem extends Item {
                     EnchantmentUtil.applyAnesthesiaSurgery(level, stack, player);
                 }
             } else {
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             }
         }
         if (level.isClientSide() && hasDoor) {
-            player.playNotifySound(SoundEvents.CHEST_OPEN, player.getSoundSource(), 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
+            level.playLocalSound(player, SoundEvents.CHEST_OPEN, player.getSoundSource(), 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getMaxStackSize() == 1;
-    }
 }

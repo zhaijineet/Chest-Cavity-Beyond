@@ -1,5 +1,6 @@
 package net.zhaiji.chestcavitybeyond.util;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -13,14 +14,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.DragonFireball;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
-import net.minecraft.world.entity.projectile.Snowball;
-import net.minecraft.world.entity.projectile.WitherSkull;
-import net.minecraft.world.entity.projectile.windcharge.WindCharge;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
@@ -70,11 +71,11 @@ public class OrganSkillUtil {
     public static void addCooldown(LivingEntity entity, ItemStack stack, int cooldown) {
         if (entity instanceof Player player) {
             if (!player.isCreative()) {
-                player.getCooldowns().addCooldown(stack.getItem(), cooldown);
+                player.getCooldowns().addCooldown(stack, cooldown);
             }
         } else {
             ChestCavityData data = ChestCavityUtil.getData(entity);
-            data.getItemCooldowns().addCooldown(stack.getItem(), cooldown);
+            data.getItemCooldowns().addCooldown(stack, cooldown);
         }
     }
 
@@ -88,11 +89,11 @@ public class OrganSkillUtil {
     public static void addCooldown(LivingEntity entity, Item item, int cooldown) {
         if (entity instanceof Player player) {
             if (!player.isCreative()) {
-                player.getCooldowns().addCooldown(item, cooldown);
+                player.getCooldowns().addCooldown(item.getDefaultInstance(), cooldown);
             }
         } else {
             ChestCavityData data = ChestCavityUtil.getData(entity);
-            data.getItemCooldowns().addCooldown(item, cooldown);
+            data.getItemCooldowns().addCooldown(item.getDefaultInstance(), cooldown);
         }
     }
 
@@ -105,10 +106,10 @@ public class OrganSkillUtil {
      */
     public static boolean hasCooldown(LivingEntity entity, ItemStack stack) {
         if (entity instanceof Player player) {
-            return !player.isCreative() && player.getCooldowns().isOnCooldown(stack.getItem());
+            return !player.isCreative() && player.getCooldowns().isOnCooldown(stack);
         }
         ChestCavityData data = ChestCavityUtil.getData(entity);
-        return data.getItemCooldowns().isOnCooldown(stack.getItem());
+        return data.getItemCooldowns().isOnCooldown(stack);
     }
 
     /**
@@ -120,10 +121,10 @@ public class OrganSkillUtil {
      */
     public static boolean hasCooldown(LivingEntity entity, Item item) {
         if (entity instanceof Player player) {
-            return !player.isCreative() && player.getCooldowns().isOnCooldown(item);
+            return !player.isCreative() && player.getCooldowns().isOnCooldown(item.getDefaultInstance());
         }
         ChestCavityData data = ChestCavityUtil.getData(entity);
-        return data.getItemCooldowns().isOnCooldown(item);
+        return data.getItemCooldowns().isOnCooldown(item.getDefaultInstance());
     }
 
     /**
@@ -285,7 +286,7 @@ public class OrganSkillUtil {
             1,
             0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
         );
-        Snowball snowball = new Snowball(level, entity);
+        Snowball snowball = new Snowball(level, entity, Items.SNOWBALL.getDefaultInstance());
         float eyeHeight = effectiveEyeHeight(entity);
         // 水平0.31≈原0.5格、Y0.12≈原0.2格（均 / 玩家眼高1.62）
         snowball.setPos(
@@ -411,7 +412,7 @@ public class OrganSkillUtil {
             SoundEvents.SHULKER_SHOOT,
             entity.getSoundSource(),
             2.0F,
-            (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F
+            (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F + 1.0F
         );
         level.addFreshEntity(new ShulkerBullet(level, entity, target, Direction.UP.getAxis()));
     }

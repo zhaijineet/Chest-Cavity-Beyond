@@ -3,7 +3,7 @@ package net.zhaiji.chestcavitybeyond.mixin;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -27,11 +27,11 @@ public class GuiMixin {
     private PlayerTabOverlay tabList;
 
     @Inject(
-        method = "renderTabList",
+        method = "extractTabList",
         at = @At("HEAD"),
         cancellable = true
     )
-    private void chestCavityBeyond$getPlayerInfos(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void chestCavityBeyond$getPlayerInfos(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (!EasterEggManager.isFoolOrHalloween()) return;
         if (!this.minecraft.options.keyPlayerList.isDown()) {
             this.tabList.setVisible(false);
@@ -39,7 +39,7 @@ public class GuiMixin {
             Scoreboard scoreboard = this.minecraft.level.getScoreboard();
             Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
             this.tabList.setVisible(true);
-            this.tabList.render(guiGraphics, guiGraphics.guiWidth(), scoreboard, objective);
+            this.tabList.extractRenderState(guiGraphics, guiGraphics.guiWidth(), scoreboard, objective);
             ci.cancel();
         }
     }

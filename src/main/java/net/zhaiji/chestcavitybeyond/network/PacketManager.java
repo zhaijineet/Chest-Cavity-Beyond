@@ -30,55 +30,47 @@ public class PacketManager {
         registrar.playBidirectional(
                 SyncSelectedSlotPacket.TYPE,
                 SyncSelectedSlotPacket.STREAM_CODEC,
-                SyncSelectedSlotPacket.handler()
+                SyncSelectedSlotPacket::handleServer
         );
 
         registrar.playToClient(
                 AddGuardianLaserRenderTaskPacket.TYPE,
-                AddGuardianLaserRenderTaskPacket.STREAM_CODEC,
-                AddGuardianLaserRenderTaskPacket::handler
+                AddGuardianLaserRenderTaskPacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 SyncOrganSlotPacket.TYPE,
-                SyncOrganSlotPacket.STREAM_CODEC,
-                SyncOrganSlotPacket::handler
+                SyncOrganSlotPacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 ChestOpenerMessagePacket.TYPE,
-                ChestOpenerMessagePacket.STREAM_CODEC,
-                ChestOpenerMessagePacket::handler
+                ChestOpenerMessagePacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 UnopenableChestCavityMessagePacket.TYPE,
-                UnopenableChestCavityMessagePacket.STREAM_CODEC,
-                UnopenableChestCavityMessagePacket::handler
+                UnopenableChestCavityMessagePacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 SyncChestCavityFlagsPacket.TYPE,
-                SyncChestCavityFlagsPacket.STREAM_CODEC,
-                SyncChestCavityFlagsPacket::handler
+                SyncChestCavityFlagsPacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 SyncWorldSeedPacket.TYPE,
-                SyncWorldSeedPacket.STREAM_CODEC,
-                SyncWorldSeedPacket::handler
+                SyncWorldSeedPacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 PlayJukeboxSongPacket.TYPE,
-                PlayJukeboxSongPacket.STREAM_CODEC,
-                PlayJukeboxSongPacket::handler
+                PlayJukeboxSongPacket.STREAM_CODEC
         );
 
         registrar.playToClient(
                 StopJukeboxSongPacket.TYPE,
-                StopJukeboxSongPacket.STREAM_CODEC,
-                StopJukeboxSongPacket::handler
+                StopJukeboxSongPacket.STREAM_CODEC
         );
     }
 }

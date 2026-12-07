@@ -1,5 +1,9 @@
 package net.zhaiji.chestcavitybeyond.util;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.FluidTags;
@@ -19,7 +23,6 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -109,10 +112,16 @@ public class MixinUtil {
         if (isPoisoning) {
             digestionDifference = digestionDifference + scavengerDigestion;
             nutritionDifference = nutritionDifference + scavengerNutrition;
-            // 有毒食物额外加饱和
-            for (FoodProperties.PossibleEffect possibleEffect : originalFoodProperties.effects()) {
-                if (((IMobEffectInstance) possibleEffect.effect()).isHarmful()) {
-                    additionalSaturation += (float) (possibleEffect.probability() * scavengerNutrition);
+            Consumable consumable = foodStack.get(DataComponents.CONSUMABLE);
+            if (consumable != null) {
+                for (var effect : consumable.onConsumeEffects()) {
+                    if (effect instanceof ApplyStatusEffectsConsumeEffect applied) {
+                        for (MobEffectInstance instance : applied.effects()) {
+                            if (((IMobEffectInstance) instance).isHarmful()) {
+                                additionalSaturation += (float) (applied.probability() * scavengerNutrition);
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -128,10 +137,7 @@ public class MixinUtil {
         return new FoodProperties(
             foodLevel,
             saturation,
-            originalFoodProperties.canAlwaysEat(),
-            originalFoodProperties.eatSeconds(),
-            originalFoodProperties.usingConvertsTo(),
-            originalFoodProperties.effects()
+            originalFoodProperties.canAlwaysEat()
         );
     }
 
@@ -292,8 +298,8 @@ public class MixinUtil {
         //   修复方法：在下方判断后补一道防线——非水流体若 canDrownInFluidType 返回 false 则视为可呼吸
         //   注意不能直接对水用 canDrownInFluidType：它对水返回 !canBreatheUnderwater()，
         //   会让守卫者等水生生物被取走鳃后仍不溺水，破坏器官呼吸设计
-        //   正确条件：getEyeInFluidType() != NeoForgeMod.WATER_TYPE.value() && !canDrownInFluidType(getEyeInFluidType())
-        boolean isAir = entity.getEyeInFluidType().isAir() || entity.level()
+        //   正确条件：getFirstEyeInFluidType() != NeoForgeMod.WATER_TYPE.value() && !canDrownInFluidType(getFirstEyeInFluidType())
+        boolean isAir = entity.getFirstEyeInFluidType().isAir() || entity.level()
             .getBlockState(BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ()))
             .is(Blocks.BUBBLE_COLUMN);
         ChestCavityData data = ChestCavityUtil.getData(entity);
@@ -385,7 +391,7 @@ public class MixinUtil {
             }
         }
         if (!isAir && !entity.level().isClientSide() && entity.isPassenger() && entity.getVehicle() != null && !entity.getVehicle()
-            .canBeRiddenUnderFluidType(entity.getEyeInFluidType(), entity)) {
+            .canBeRiddenUnderFluidType(entity.getFirstEyeInFluidType(), entity)) {
             entity.stopRiding();
         }
     }
@@ -512,7 +518,7 @@ public class MixinUtil {
      */
     public static void floatOnLava(LivingEntity entity) {
         if (entity.isInLava() && hasLavaWalkActive(entity)) {
-            if (CollisionContext.of(entity).isAbove(LiquidBlock.STABLE_SHAPE, entity.blockPosition(), true)
+            if (CollisionContext.of(entity).isAbove(Block.column(16, 0, 8), entity.blockPosition(), true)
                 && !entity.level().getFluidState(entity.blockPosition().above()).is(FluidTags.LAVA)) {
                 entity.setOnGround(true);
             } else {
@@ -523,7 +529,7 @@ public class MixinUtil {
 
     public static boolean handleLavaFall(LivingEntity entity, BlockState state) {
         if (hasLavaWalkActive(entity)) {
-            entity.checkInsideBlocks();
+            entity.applyEffectsFromBlocks(entity.position(), entity.position());
             if (state.getFluidState().is(FluidTags.LAVA)) {
                 entity.resetFallDistance();
                 return true;

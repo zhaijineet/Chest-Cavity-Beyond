@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "chestcavitybeyond:magma_cube_core"
-    },
-    "B": {
-      "item": "chestcavitybeyond:stomach"
-    },
-    "C": {
-      "item": "minecraft:magma_cream"
-    }
+    "A": "chestcavitybeyond:magma_cube_core",
+    "B": "chestcavitybeyond:stomach",
+    "C": "minecraft:magma_cream"
   },
   "pattern": [
     " A ",
@@ -18,7 +12,6 @@
     " A "
   ],
   "result": {
-    "count": 1,
     "id": "chestcavitybeyond:magma_stomach"
   }
 }

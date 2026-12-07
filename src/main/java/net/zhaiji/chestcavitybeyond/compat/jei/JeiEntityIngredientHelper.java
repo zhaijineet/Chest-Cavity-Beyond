@@ -3,7 +3,7 @@ package net.zhaiji.chestcavitybeyond.compat.jei;
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public final class JeiEntityIngredientHelper implements IIngredientHelper<JeiEntityIngredient> {
@@ -22,12 +22,6 @@ public final class JeiEntityIngredientHelper implements IIngredientHelper<JeiEnt
         return ingredient.entityType().getDescription().getString();
     }
 
-    @SuppressWarnings("removal")
-    @Override
-    public String getUniqueId(JeiEntityIngredient ingredient, UidContext context) {
-        return JeiEntityIngredient.TYPE.getUid() + "/" + ingredient.entityTypeResourceLocation();
-    }
-
     @Override
     public Object getUid(JeiEntityIngredient ingredient, UidContext context) {
         return createUid(ingredient);
@@ -41,13 +35,13 @@ public final class JeiEntityIngredientHelper implements IIngredientHelper<JeiEnt
     private static JeiEntityIngredientUid createUid(JeiEntityIngredient ingredient) {
         return new JeiEntityIngredientUid(
             JeiEntityIngredient.TYPE.getUid(),
-            ingredient.entityTypeResourceLocation()
+            ingredient.entityTypeIdentifier()
         );
     }
 
     @Override
-    public ResourceLocation getResourceLocation(JeiEntityIngredient ingredient) {
-        return ingredient.entityTypeResourceLocation();
+    public Identifier getIdentifier(JeiEntityIngredient ingredient) {
+        return ingredient.entityTypeIdentifier();
     }
 
     @Override
@@ -60,6 +54,6 @@ public final class JeiEntityIngredientHelper implements IIngredientHelper<JeiEnt
         if (ingredient == null) {
             return "entity ingredient: null";
         }
-        return "entity ingredient: " + ingredient.entityTypeResourceLocation();
+        return "entity ingredient: " + ingredient.entityTypeIdentifier();
     }
 }

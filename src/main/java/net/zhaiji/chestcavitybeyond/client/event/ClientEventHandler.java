@@ -1,11 +1,13 @@
 package net.zhaiji.chestcavitybeyond.client.event;
 
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.Input;
+import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.Holder;
@@ -15,8 +17,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
@@ -100,8 +100,8 @@ public class ClientEventHandler {
     /**
      * @param event 渲染Level阶段事件
      */
-    public static void handlerRenderLevelStageEvent(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+    public static void handlerRenderLevelStageEvent(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+        if (Minecraft.getInstance().player != null) {
             Minecraft minecraft = Minecraft.getInstance();
             Player player = minecraft.player;
             MultiBufferSource multibuffersource = minecraft.renderBuffers().bufferSource();
@@ -109,7 +109,7 @@ public class ClientEventHandler {
                 if (task instanceof IRenderTask rendererTask) {
                     rendererTask.render(
                         player,
-                        event.getPartialTick().getGameTimeDeltaPartialTick(minecraft.level.tickRateManager().isEntityFrozen(player)),
+                        minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(minecraft.level.tickRateManager().isEntityFrozen(player)),
                         event.getPoseStack(),
                         multibuffersource
                     );
@@ -128,12 +128,13 @@ public class ClientEventHandler {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
         TooltipsKeyContext keyContext;
+        if (minecraft.player == null || !ChestCavityBeyondServerConfig.SPEC.isLoaded()) return;
         // 物品检索没有玩家上下文时显示完整提示。
         if (player == null) {
             player = minecraft.player;
             keyContext = new TooltipsKeyContext(true, true);
         } else {
-            keyContext = new TooltipsKeyContext(Screen.hasShiftDown(), Screen.hasControlDown());
+            keyContext = new TooltipsKeyContext(Minecraft.getInstance().hasShiftDown(), Minecraft.getInstance().hasControlDown());
         }
 
         // 唱片不是器官，需在此单独追加便携唱片机效果提示。
@@ -153,7 +154,7 @@ public class ClientEventHandler {
                                        ? ChatFormatting.RED
                                        : ChatFormatting.BLUE;
                 // 提示时长使用纯音乐时长，不包含播放尾部余量。
-                int songLengthTicks = JukeboxSong.fromStack(registries, stack)
+                int songLengthTicks = JukeboxSong.fromStack(stack)
                     .map(song -> song.value().lengthInTicks())
                     .orElse(0);
                 Component duration = MobEffectUtil.formatDuration(
@@ -227,7 +228,7 @@ public class ClientEventHandler {
      */
     public static void handlerInputEvent$Key(InputEvent.Key event) {
         if (event.getAction() != InputConstants.PRESS) return;
-        KeyMappings.customKeyTrigger(InputConstants.getKey(event.getKey(), event.getScanCode()));
+        KeyMappings.customKeyTrigger(InputConstants.getKey(event.getKeyEvent()));
     }
 
     // 退出世界时清理唱片效果和客户端音效状态。
@@ -238,7 +239,7 @@ public class ClientEventHandler {
 
     // 维度切换时清理便携唱片机音效状态。
     public static void handlerLevelEvent$Unload(LevelEvent.Unload event) {
-        ClientJukeboxManager.clear();
+        if (event.getLevel().isClientSide()) ClientJukeboxManager.clear();
     }
 
     /**
@@ -260,43 +261,19 @@ public class ClientEventHandler {
      */
     public static void handlerMovementInputUpdateEvent(MovementInputUpdateEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
-        Input input = event.getInput();
+        ClientInput input = event.getInput();
         if (minecraft.screen instanceof OrganSkillScreen) {
             Options options = minecraft.options;
-            // 按键检测
-            input.up = ChestCavityClientUtil.isKeyDown(options.keyUp);
-            input.down = ChestCavityClientUtil.isKeyDown(options.keyDown);
-            input.left = ChestCavityClientUtil.isKeyDown(options.keyLeft);
-            input.right = ChestCavityClientUtil.isKeyDown(options.keyRight);
-            // 移动计算
-            input.forwardImpulse = input.up == input.down ? 0.0F : (input.up ? 1.0F : -1.0F);
-            input.leftImpulse = input.left == input.right ? 0.0F : (input.left ? 1.0F : -1.0F);
-            input.jumping = ChestCavityClientUtil.isKeyDown(options.keyJump);
-            input.shiftKeyDown = ChestCavityClientUtil.isKeyDown(options.keyShift);
-            if (minecraft.player.isMovingSlowly()) {
-                input.leftImpulse *= 0.3F;
-                input.forwardImpulse *= 0.3F;
-            }
+            boolean forward = ChestCavityClientUtil.isKeyDown(options.keyUp);
+            boolean backward = ChestCavityClientUtil.isKeyDown(options.keyDown);
+            boolean left = ChestCavityClientUtil.isKeyDown(options.keyLeft);
+            boolean right = ChestCavityClientUtil.isKeyDown(options.keyRight);
+            input.keyPresses = new Input(forward, backward, left, right,
+                    ChestCavityClientUtil.isKeyDown(options.keyJump),
+                    ChestCavityClientUtil.isKeyDown(options.keyShift),
+                    ChestCavityClientUtil.isKeyDown(options.keySprint));
+            input.moveVector = new Vec2((left ? 1 : 0) - (right ? 1 : 0),
+                    (forward ? 1 : 0) - (backward ? 1 : 0)).normalized();
         }
-        // 无重力时，启用额外移动操控
-        Player player = event.getEntity();
-        LivingEntity entity = null;
-        boolean isPlayer = false;
-        // 检测需要操控的实体
-        if (player.isPassenger() && player.getVehicle() instanceof LivingEntity vehicle) {
-            entity = vehicle;
-        } else if (!player.isPassenger()) {
-            entity = player;
-            isPlayer = true;
-        }
-        if (entity == null || entity.getAttributeValue(Attributes.GRAVITY) > 0) return;
-        double speed = 0.05;
-        if (input.jumping) {
-            entity.setDeltaMovement(entity.getDeltaMovement().add(0, speed, 0));
-        }
-        if (isPlayer ? input.shiftKeyDown : ChestCavityClientUtil.isKeyDown(KeyMappings.DESCEND_VEHICLE)) {
-            entity.setDeltaMovement(entity.getDeltaMovement().add(0, -speed, 0));
-        }
-        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0.8, 1));
     }
 }

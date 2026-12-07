@@ -5,8 +5,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.SnowGolem;
-import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Blaze;
@@ -16,7 +16,7 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Shulker;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -309,7 +309,7 @@ public class GoalSkillUtil {
         return GoalSkillMetadata.recovery((GoalCombatContext combatContext, ChestCavitySlotContext slotContext) -> {
                 slotContext.stack()
                     .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
-                    .forEachEffect(slotContext.entity()::addEffect);
+                    .forEachEffect(slotContext.entity()::addEffect, 1.0F);
                 return true;
             })
             .build();

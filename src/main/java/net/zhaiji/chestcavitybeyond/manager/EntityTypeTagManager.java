@@ -24,7 +24,7 @@ public class EntityTypeTagManager {
      * 用于声明水陆皆可存活的生物，命中后映射为 {@link ChestCavityTypeManager#AMPHIBIOUS}。
      * 判定标准是「水下不溺水且陆地不窒息干枯」：美西螈离开水后会持续受 dryOut 伤害，属水生而非两栖；
      * 青蛙与海龟在陆地无任何伤害机制，属两栖。未预先注册的两栖生物会因
-     * {@link net.minecraft.world.entity.animal.WaterAnimal} 等判定被误判为水生。
+     * {@link net.minecraft.world.entity.animal.fish.WaterAnimal} 等判定被误判为水生。
      * </p>
      */
     public static final TagKey<EntityType<?>> AMPHIBIOUS = TagKey.create(Registries.ENTITY_TYPE, ChestCavityBeyond.of("amphibious"));

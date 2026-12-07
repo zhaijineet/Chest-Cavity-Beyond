@@ -3,11 +3,8 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": {
-    "tag": "chestcavitybeyond:organs/iron"
-  },
+  "ingredient": "#chestcavitybeyond:organs/iron",
   "result": {
-    "count": 1,
     "id": "minecraft:iron_ingot"
   }
 }

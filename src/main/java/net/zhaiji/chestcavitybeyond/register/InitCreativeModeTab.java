@@ -4,7 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
@@ -28,37 +28,37 @@ public class InitCreativeModeTab {
                                                   .forEach(item -> {
                                                       output.accept(item);
                                                       if (item == InitItem.CHEST_OPENER.get()) {
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.TELEOPERATION), 4)
                                                           ));
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.ADVANCED_SURGERY), 3)
                                                           ));
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.SAFE_SURGERY), 2)
                                                           ));
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.PRUDENT_SURGERY), 3)
                                                           ));
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.HYDRAULIC_CLAMP), 5)
                                                           ));
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.ANESTHESIA_SURGERY), 3)
                                                           ));
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.POSTOPERATIVE_SUTURE), 4)
                                                           ));
                                                       }
                                                       if (item == InitItem.BIOLOGICAL_ANALYZER.get()) {
-                                                          output.accept(EnchantedBookItem.createForEnchantment(
+                                                          output.accept(EnchantmentHelper.createBook(
                                                                   new EnchantmentInstance(parameters.holders().lookupOrThrow(Registries.ENCHANTMENT)
                                                                                                     .getOrThrow(InitEnchantment.PRIMAL_REVERSION), 1)
                                                           ));
