@@ -10,6 +10,7 @@ import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 public class InitAttribute {
     public static final DeferredRegister<Attribute> ATTRIBUTE = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, ChestCavityBeyond.MOD_ID);
     // 健康
+    // TODO 健康过低的伤害是否需要改为百分比？
     public static final Holder<Attribute> HEALTH = registerRangedAttribute("health");
     // 神经效率
     public static final Holder<Attribute> NERVES = registerRangedAttribute("nerves");
@@ -48,6 +49,7 @@ public class InitAttribute {
     public static final Holder<Attribute> ENDER = registerRangedAttribute("ender");
     // 弹射物闪避
     // 拥有末影属性才能触发?
+    // TODO 末影自带弹射物闪避但是拥有弹射物闪避不一定是末影？
     public static final Holder<Attribute> PROJECTILE_DODGE = registerRangedAttribute("projectile_dodge");
     // 跳跃力
     public static final Holder<Attribute> LEAPING = registerRangedAttribute("leaping");

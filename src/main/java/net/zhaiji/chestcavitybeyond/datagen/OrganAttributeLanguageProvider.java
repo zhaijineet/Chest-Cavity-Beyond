@@ -5,14 +5,9 @@ import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 
 import java.util.function.BiConsumer;
 
+// TODO 临时的类，不知放到哪里
 final class OrganAttributeLanguageProvider {
-    private OrganAttributeLanguageProvider() {
-    }
-
     static void addTranslations(BiConsumer<String, String> add, boolean chinese) {
-        /*add.accept(OrganAttributeDescriptions.NOTATION_KEY,
-            chinese ? "加成值为正表示增强、为负表示削弱，相对该生物原本值计算。"
-                : "A positive bonus strengthens the attribute; a negative one weakens it. Both are measured against the creature's base value.");*/
         addDescription(add, chinese, InitAttribute.HEALTH.getKey().identifier().getPath(),
             "Affects maximum health.",
             "Creatures that need health lose health over time when the effective value drops too low.",

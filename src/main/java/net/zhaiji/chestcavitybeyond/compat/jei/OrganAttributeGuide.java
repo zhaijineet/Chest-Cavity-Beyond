@@ -11,7 +11,7 @@ import net.zhaiji.chestcavitybeyond.register.InitItem;
 
 import java.util.List;
 import java.util.function.Supplier;
-
+// FIXME 似乎是可以被代替的类
 public record OrganAttributeGuide(Holder<Attribute> attribute, Supplier<Item> icon) {
     public static final List<OrganAttributeGuide> ENTRIES = List.of(
         new OrganAttributeGuide(InitAttribute.HEALTH, InitItem.HEART),

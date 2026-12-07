@@ -1,6 +1,7 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -39,11 +40,19 @@ public class JeiEntitySlotRenderer {
             scale *= 2F;
         }
 
+        // GuiGraphicsExtractor.entity expects screen coordinates, including when JEI translates the GUI pose.
+        ScreenRectangle bounds = new ScreenRectangle(slotX, slotY, slotSize, slotSize)
+                .transformAxisAligned(guiGraphics.pose());
+        float xAngle = (float) Math.atan((slotX + slotSize / 2.0 - mouseX) / 40.0);
+        float yAngle = (float) Math.atan((slotY + slotSize / 2.0 - mouseY) / 40.0);
+        scale *= Math.min(bounds.width(), bounds.height()) / (float) slotSize;
+
         boolean wasTouchingWater = livingEntity.wasTouchingWater;
         livingEntity.wasTouchingWater = true;
         try {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, slotX, slotY, slotX + slotSize,
-                    slotY + slotSize, Math.max(1, Math.round(scale)), 0.0625F, (float) mouseX, (float) mouseY, livingEntity);
+            InventoryScreen.renderEntityInInventoryFollowsAngle(guiGraphics,
+                    bounds.left(), bounds.top(), bounds.right(), bounds.bottom(),
+                    Math.max(1, Math.round(scale)), 0.0625F, xAngle, yAngle, livingEntity);
         } finally {
             livingEntity.wasTouchingWater = wasTouchingWater;
         }
