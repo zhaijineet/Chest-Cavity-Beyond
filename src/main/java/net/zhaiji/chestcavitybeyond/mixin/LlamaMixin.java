@@ -3,8 +3,8 @@ package net.zhaiji.chestcavitybeyond.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
-import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.level.Level;
 import net.zhaiji.chestcavitybeyond.register.InitItem;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
@@ -24,7 +24,7 @@ public abstract class LlamaMixin extends AbstractChestedHorse {
             method = "performRangedAttack",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/animal/horse/Llama;spit(Lnet/minecraft/world/entity/LivingEntity;)V"
+                    target = "Lnet/minecraft/world/entity/animal/equine/Llama;spit(Lnet/minecraft/world/entity/LivingEntity;)V"
             )
     )
     public boolean chestCavityBeyond$performRangedAttack(Llama instance, LivingEntity target) {

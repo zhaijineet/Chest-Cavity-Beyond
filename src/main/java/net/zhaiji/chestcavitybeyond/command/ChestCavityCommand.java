@@ -36,7 +36,7 @@ public class ChestCavityCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("chestcavity")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("targets", EntityArgument.entities())
                     .then(Commands.argument("size", StringArgumentType.word())
                         .suggests((context, builder) -> {

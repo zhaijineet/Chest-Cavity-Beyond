@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond.compat;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
 
 /**
@@ -13,7 +13,7 @@ public class CompatChestCavityManager {
     public static void register() {
         // Ribbits
         ChestCavityTypeManager.registerEntity(
-            ResourceLocation.fromNamespaceAndPath("ribbits", "ribbit"),
+            Identifier.fromNamespaceAndPath("ribbits", "ribbit"),
             ChestCavityTypeManager.FROG
         );
     }

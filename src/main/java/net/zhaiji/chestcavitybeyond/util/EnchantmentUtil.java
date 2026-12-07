@@ -72,7 +72,7 @@ public class EnchantmentUtil {
     public static void applyAnesthesiaSurgery(Level level, ItemStack stack, LivingEntity target) {
         int enchantmentLevel = getEnchantmentLevel(level, stack, InitEnchantment.ANESTHESIA_SURGERY);
         if (enchantmentLevel > 0) {
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, enchantmentLevel - 1));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, enchantmentLevel - 1));
         }
     }
 

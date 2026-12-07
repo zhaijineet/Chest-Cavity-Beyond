@@ -43,7 +43,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
     public void English() {
         add(InitCreativeModeTab.CHEST_CAVITY_BEYOND_TAB_TRANSLATABLE, "Chest Cavity Beyond");
 
-        add(KeyMappings.KEY_CATEGORY_TRANSLATABLE, "Chest Cavity");
+        add("key.category.chestcavitybeyond.organs", "Chest Cavity");
         add(KeyMappings.OPEN_SKILL_GUI_TRANSLATABLE, "Open Skill Gui");
         add(KeyMappings.USE_ORGAN_SKILL_TRANSLATABLE, "Use Organ Skill");
         add(KeyMappings.DESCEND_VEHICLE_TRANSLATABLE, "Descend Vehicle");
@@ -985,7 +985,7 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
     public void Chinese() {
         add(InitCreativeModeTab.CHEST_CAVITY_BEYOND_TAB_TRANSLATABLE, "胸腔");
 
-        add(KeyMappings.KEY_CATEGORY_TRANSLATABLE, "胸腔");
+        add("key.category.chestcavitybeyond.organs", "胸腔");
         add(KeyMappings.OPEN_SKILL_GUI_TRANSLATABLE, "打开技能界面");
         add(KeyMappings.USE_ORGAN_SKILL_TRANSLATABLE, "使用器官技能");
         add(KeyMappings.DESCEND_VEHICLE_TRANSLATABLE, "乘坐实体下降");
@@ -1907,15 +1907,15 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
     }
 
     private void addDamageType(ResourceKey<DamageType> damageType, String value) {
-        add("death.attack." + damageType.location().getNamespace() + "." + damageType.location().getPath(), value);
+        add("death.attack." + damageType.identifier().getNamespace() + "." + damageType.identifier().getPath(), value);
     }
 
     private void addDamageTypeWithPlayer(ResourceKey<DamageType> resourceKey, String value) {
-        add("death.attack." + resourceKey.location().getNamespace() + "." + resourceKey.location().getPath() + ".player", value);
+        add("death.attack." + resourceKey.identifier().getNamespace() + "." + resourceKey.identifier().getPath() + ".player", value);
     }
 
     private void addDamageType(ResourceKey<DamageType> resourceKey, String value, int index) {
-        add("death.attack." + resourceKey.location().getNamespace() + "." + resourceKey.location().getPath() + "." + index, value);
+        add("death.attack." + resourceKey.identifier().getNamespace() + "." + resourceKey.identifier().getPath() + "." + index, value);
     }
 
     private void addOrganDescription(Supplier<Item> item, String... lines) {
@@ -1956,8 +1956,8 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
     }
 
     private void addEnchantment(ResourceKey<Enchantment> resourceKey, String value, String desc) {
-        add("enchantment." + resourceKey.location().getNamespace() + "." + resourceKey.location().getPath(), value);
-        add("enchantment." + resourceKey.location().getNamespace() + "." + resourceKey.location().getPath() + ".desc", desc);
+        add("enchantment." + resourceKey.identifier().getNamespace() + "." + resourceKey.identifier().getPath(), value);
+        add("enchantment." + resourceKey.identifier().getNamespace() + "." + resourceKey.identifier().getPath() + ".desc", desc);
     }
 
     private void addChestCavityTypeName(ChestCavityType type, String name) {
@@ -1984,5 +1984,6 @@ public class LanguageProvider extends net.neoforged.neoforge.common.data.Languag
             case EN_US -> English();
             case ZH_CN -> Chinese();
         }
+        OrganAttributeLanguageProvider.addTranslations(this::add, ZH_CN.equals(locale));
     }
 }

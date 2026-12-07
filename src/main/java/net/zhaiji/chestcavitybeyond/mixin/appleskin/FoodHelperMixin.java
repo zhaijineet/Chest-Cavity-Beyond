@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.mixin.appleskin;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
+import squeek.appleskin.helpers.ConsumableFood;
 import net.zhaiji.chestcavitybeyond.compat.appleskin.AppleSkinCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -17,15 +17,15 @@ import squeek.appleskin.helpers.FoodHelper;
 @Mixin(FoodHelper.class)
 public class FoodHelperMixin {
     @Inject(
-        method = "getEstimatedHealthIncrement(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/food/FoodProperties;)F",
+        method = "getEstimatedHealthIncrement(Lnet/minecraft/world/entity/player/Player;Lsqueek/appleskin/helpers/ConsumableFood;)F",
         at = @At("HEAD"),
         cancellable = true
     )
     private static void chestCavityBeyond$getEstimatedHealthIncrement(
         Player player,
-        FoodProperties foodProperties,
+        ConsumableFood food,
         CallbackInfoReturnable<Float> callbackInfoReturnable
     ) {
-        callbackInfoReturnable.setReturnValue(AppleSkinCompat.estimateHealthIncrement(player, foodProperties));
+        callbackInfoReturnable.setReturnValue(AppleSkinCompat.estimateHealthIncrement(player, food));
     }
 }

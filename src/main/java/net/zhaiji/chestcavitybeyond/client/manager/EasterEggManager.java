@@ -1,10 +1,12 @@
 package net.zhaiji.chestcavitybeyond.client.manager;
 
+import net.minecraft.core.ClientAsset;
+import net.minecraft.world.entity.player.PlayerModelType;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.entity.player.Player;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 
@@ -18,11 +20,10 @@ public class EasterEggManager {
     private static final UUID HEROBRINE_UUID = UUID.fromString("f84c6a9d-33d4-4b53-95f5-4b74c1f9e83d");
     private static final String HEROBRINE_NAME = "Herobrine";
     private static final PlayerSkin HEROBRINE_SKIN = new PlayerSkin(
-        ChestCavityBeyond.of("textures/entity/herobrine.png"),
+        new ClientAsset.ResourceTexture(ChestCavityBeyond.of("entity/herobrine")),
         null,
         null,
-        null,
-        PlayerSkin.Model.WIDE,
+        PlayerModelType.WIDE,
         true
     );
 

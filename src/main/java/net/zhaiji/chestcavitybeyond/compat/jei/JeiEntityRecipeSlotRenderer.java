@@ -2,11 +2,15 @@ package net.zhaiji.chestcavitybeyond.compat.jei;
 
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.rendering.IIngredientRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -30,35 +34,50 @@ public final class JeiEntityRecipeSlotRenderer implements IIngredientRenderer<Je
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, JeiEntityIngredient ingredient) {
+    public void render(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient, int posX, int posY, IIngredientRenderContext context) {
+        renderAt(guiGraphics, ingredient, posX, posY);
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient) {
+        renderAt(guiGraphics, ingredient, 0, 0);
+    }
+
+    private void renderAt(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient, int x, int y) {
         JeiEntityCache.getOrCreate(ingredient.entityType())
             .ifPresentOrElse(
                 livingEntity -> JeiEntitySlotRenderer.render(
                     livingEntity,
-                    0,
-                    0,
+                    x,
+                    y,
                     ChestCavityPageScrollWidget.ENTITY_SLOT_SIZE,
                     ChestCavityPageScrollWidget.ENTITY_RENDER_MARGIN,
                     guiGraphics,
-                    mouseX,
-                    mouseY
+                    x + mouseX,
+                    y + mouseY
                 ),
-                () -> renderFallback(guiGraphics, ingredient)
+                () -> renderFallback(guiGraphics, ingredient, x, y)
             );
     }
 
-    private void renderFallback(GuiGraphics guiGraphics, JeiEntityIngredient ingredient) {
+    private void renderFallback(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient, int x, int y) {
         int slotSize = ChestCavityPageScrollWidget.ENTITY_SLOT_SIZE;
         int itemSlotSize = ChestCavityPageScrollWidget.SLOT_SIZE;
         int backgroundOffset = (slotSize - itemSlotSize) / 2 - 1;
-        slotBackground.draw(guiGraphics, backgroundOffset, backgroundOffset);
+        slotBackground.draw(guiGraphics, x + backgroundOffset, y + backgroundOffset);
 
         Component entityName = ingredient.entityType().getDescription();
         Font font = Minecraft.getInstance().font;
         int textWidth = font.width(entityName);
         int textX = (slotSize - textWidth) / 2;
         int textY = (slotSize - font.lineHeight) / 2;
-        guiGraphics.drawString(font, entityName, textX, textY, 0xFFFFFF, false);
+        guiGraphics.text(font, entityName, x + textX, y + textY, 0xFFFFFFFF, false);
+    }
+
+
+    @Override
+    public List<Component> getTooltip(JeiEntityIngredient ingredient, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
+        return JeiEntityIngredientRenderer.createTooltip(ingredient);
     }
 
     @Override

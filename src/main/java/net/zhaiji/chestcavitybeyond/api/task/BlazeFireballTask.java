@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.api.task;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.zhaiji.chestcavitybeyond.util.OrganSkillUtil;

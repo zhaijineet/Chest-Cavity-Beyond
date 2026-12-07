@@ -14,7 +14,7 @@ public abstract class AnvilMenuMixin {
      * 让开胸器通过铁砧的物品可损坏性检查，使其能在铁砧上合并附魔
      */
     @WrapOperation(
-        method = "createResult",
+        method = "createResultInternal",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z",

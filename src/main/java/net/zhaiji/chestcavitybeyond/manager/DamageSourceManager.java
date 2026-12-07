@@ -11,16 +11,16 @@ public class DamageSourceManager {
     public static DamageSource organLoss(Level level) {
         return new DamageSource(
                 level.registryAccess()
-                        .registryOrThrow(Registries.DAMAGE_TYPE)
-                        .getHolderOrThrow(InitDamageType.ORGAN_LOSS)
+                        .lookupOrThrow(Registries.DAMAGE_TYPE)
+                        .getOrThrow(InitDamageType.ORGAN_LOSS)
         );
     }
 
     public static DamageSource openChest(Level level, Player player) {
         return new MultipleSeathMessageDamageSource(
                 level.registryAccess()
-                        .registryOrThrow(Registries.DAMAGE_TYPE)
-                        .getHolderOrThrow(InitDamageType.OPEN_CHEST),
+                        .lookupOrThrow(Registries.DAMAGE_TYPE)
+                        .getOrThrow(InitDamageType.OPEN_CHEST),
                 player
         );
     }

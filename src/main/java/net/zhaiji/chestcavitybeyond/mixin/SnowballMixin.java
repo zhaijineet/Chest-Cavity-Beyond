@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.phys.EntityHitResult;
 import net.zhaiji.chestcavitybeyond.util.MixinUtil;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,10 +1,10 @@
 package net.zhaiji.chestcavitybeyond.util;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -104,7 +104,7 @@ public class PlayerSkillUtil {
     public static boolean alchemistGland(ChestCavitySlotContext context) {
         context.stack()
             .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
-            .forEachEffect(context.entity()::addEffect);
+            .forEachEffect(context.entity()::addEffect, 1.0F);
         return true;
     }
 
@@ -269,14 +269,14 @@ public class PlayerSkillUtil {
     private static boolean ironRepair(Player player, double ironRepair) {
         if (ironRepair <= 0) return false;
         ItemStack stack = null;
-        for (ItemStack itemStack : player.getInventory().items) {
+        for (ItemStack itemStack : player.getInventory().getNonEquipmentItems()) {
             if (itemStack.is(Items.IRON_INGOT)) {
                 stack = itemStack;
                 break;
             }
         }
         if (stack == null) {
-            for (ItemStack itemStack : player.getInventory().offhand) {
+            for (ItemStack itemStack : List.of(player.getOffhandItem())) {
                 if (itemStack.is(Items.IRON_INGOT)) {
                     stack = itemStack;
                     break;
@@ -289,7 +289,7 @@ public class PlayerSkillUtil {
         if (player.getHealth() > oldHealth) {
             Level level = player.level();
             stack.consume(1, player);
-            float pitch = 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.2F;
+            float pitch = 1.0F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F;
             level.playSound(null, player.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, player.getSoundSource(), 1.0F, pitch);
             return true;
         }
@@ -303,11 +303,11 @@ public class PlayerSkillUtil {
         if (furnacePower <= 0) return false;
         InteractionHand hand = InteractionHand.MAIN_HAND;
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.getBurnTime(null) <= 0) {
+        if (stack.getBurnTime(null, player.level().fuelValues()) <= 0) {
             hand = InteractionHand.OFF_HAND;
             stack = player.getItemInHand(hand);
         }
-        if (stack.getBurnTime(null) <= 0) return false;
+        if (stack.getBurnTime(null, player.level().fuelValues()) <= 0) return false;
         boolean isCrouching = player.isCrouching();
         int totalDuration = 0;
         int amplifier = Math.max(0, (int) (furnacePower - 1));
@@ -322,7 +322,7 @@ public class PlayerSkillUtil {
             );
         }
         do {
-            int duration = stack.getBurnTime(null);
+            int duration = stack.getBurnTime(null, player.level().fuelValues());
             int newDuration = totalDuration + duration;
             // 降级转换首次消耗允许超过上限，但总时长不超过上限的1.5倍
             if (isConversion && newDuration >= maxDuration) {
@@ -332,7 +332,8 @@ public class PlayerSkillUtil {
             } else {
                 totalDuration = newDuration;
             }
-            ItemStack remaining = stack.getCraftingRemainingItem();
+            var remainder = stack.getCraftingRemainder();
+            ItemStack remaining = remainder == null ? ItemStack.EMPTY : remainder.create();
             stack.consume(1, player);
             isConsume = true;
             if (!remaining.isEmpty()) {
@@ -345,7 +346,7 @@ public class PlayerSkillUtil {
             // 更新stack，因为有可能为消耗后的剩余物品
             stack = player.getItemInHand(hand);
             isConversion = false;
-        } while (isCrouching && stack.getBurnTime(null) > 0);
+        } while (isCrouching && stack.getBurnTime(null, player.level().fuelValues()) > 0);
         if (!isConsume) return false;
         player.level().playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS);
         player.addEffect(new MobEffectInstance(InitEffect.FURNACE_POWER, totalDuration, amplifier));
@@ -401,7 +402,7 @@ public class PlayerSkillUtil {
             level.playSound(
                 null,
                 player.blockPosition(),
-                SoundEvents.GENERIC_EAT,
+                SoundEvents.GENERIC_EAT.value(),
                 player.getSoundSource()
             );
             return true;

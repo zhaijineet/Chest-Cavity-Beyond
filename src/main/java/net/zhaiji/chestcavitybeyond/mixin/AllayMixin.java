@@ -36,7 +36,7 @@ public abstract class AllayMixin extends PathfinderMob {
         method = "shouldStopDancing",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"
+            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
         )
     )
     public boolean chestCavityBeyond$shouldStopDancing$is(boolean original) {

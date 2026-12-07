@@ -1,5 +1,8 @@
 package net.zhaiji.chestcavitybeyond.item;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -20,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.BundleContents;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import net.zhaiji.chestcavitybeyond.api.task.PortableJukeboxTask;
 import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.inventory.tooltip.PortableJukeboxTooltip;
@@ -29,7 +33,6 @@ import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 import net.zhaiji.chestcavitybeyond.util.OrganAttributeUtil;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -67,7 +70,7 @@ public class PortableJukeboxItem extends BundleItem {
     public static ItemStack getDisc(ItemStack stack) {
         if(!isPortableJukebox(stack)) return ItemStack.EMPTY;
         BundleContents contents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        for (ItemStack content : contents.itemsCopy()) {
+        for (ItemStack content : contents.itemCopyStream().toList()) {
             if (isDisc(content)) {
                 return content;
             }
@@ -78,7 +81,7 @@ public class PortableJukeboxItem extends BundleItem {
     public static boolean hasWool(ItemStack stack) {
         if(!isPortableJukebox(stack)) return false;
         BundleContents contents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        for (ItemStack content : contents.itemsCopy()) {
+        for (ItemStack content : contents.itemCopyStream().toList()) {
             if (isWool(content)) {
                 return true;
             }
@@ -89,7 +92,7 @@ public class PortableJukeboxItem extends BundleItem {
     public static Optional<Holder<JukeboxSong>> getSong(HolderLookup.Provider registries, ItemStack stack) {
         ItemStack disc = getDisc(stack);
         if (disc.isEmpty()) return Optional.empty();
-        return JukeboxSong.fromStack(registries, disc);
+        return JukeboxSong.fromStack(disc);
     }
 
     public static Optional<ResourceKey<JukeboxSong>> getSongKey(HolderLookup.Provider registries, ItemStack stack) {
@@ -107,7 +110,7 @@ public class PortableJukeboxItem extends BundleItem {
     }
 
     public static Optional<Holder<MobEffect>> getDiscEffect(HolderLookup.Provider registries, ItemStack disc) {
-        return JukeboxSong.fromStack(registries, disc)
+        return JukeboxSong.fromStack(disc)
             .flatMap(Holder::unwrapKey)
             .flatMap(songKey -> JukeboxSongEffectManager.getEffect(registries, songKey));
     }
@@ -149,41 +152,12 @@ public class PortableJukeboxItem extends BundleItem {
     }
 
     private static boolean hasMatching(BundleContents contents, Predicate<ItemStack> predicate) {
-        for (ItemStack stack : contents.itemsCopy()) {
+        for (ItemStack stack : contents.itemCopyStream().toList()) {
             if (predicate.test(stack)) {
                 return true;
             }
         }
         return false;
-    }
-
-    /**
-     * 用引用匹配查找便携唱片机所在的胸腔槽位，不在胸腔中时返回 -1
-     */
-    private static int findOrganSlot(ChestCavityData data, ItemStack stack) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            if (stack == data.getStackInSlot(i)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    // 组件原地变更不会触发 changeOrgan，需主动同步槽位。
-    private static void syncOrganSlot(Player player, ItemStack stack) {
-        ChestCavityData data = ChestCavityUtil.getData(player);
-        int slot = findOrganSlot(data, stack);
-        if (slot != -1) {
-            ChestCavityUtil.syncSlot(data, slot, stack);
-        }
-    }
-
-    private static void updateAndSyncOrganSlot(Player player, ItemStack stack, ItemStack oldStack) {
-        ChestCavityData data = ChestCavityUtil.getData(player);
-        int slot = findOrganSlot(data, stack);
-        if (slot == -1) return;
-        OrganAttributeUtil.updateOrganAttributeModifier(data, slot, oldStack, stack);
-        ChestCavityUtil.syncSlot(data, slot, stack);
     }
 
     @Override
@@ -194,26 +168,25 @@ public class PortableJukeboxItem extends BundleItem {
         if (target.isEmpty()) {
             if (!contents.isEmpty()) {
                 ArrayList<ItemStack> newItems = new ArrayList<>();
-                contents.itemsCopy().forEach(newItems::add);
+                contents.itemCopyStream().forEach(newItems::add);
                 ItemStack removed = newItems.removeFirst();
                 playRemoveOneSound(player);
                 ItemStack remainder = slot.safeInsert(removed);
                 if (!remainder.isEmpty()) {
                     newItems.addFirst(remainder);
                 }
-                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems));
+                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems.stream().map(ItemStackTemplate::fromNonEmptyStack).toList()));
             }
         } else if (canInsert(contents, target)) {
             ItemStack taken = slot.safeTake(1, 1, player);
             if (!taken.isEmpty()) {
                 ArrayList<ItemStack> newItems = new ArrayList<>();
                 newItems.add(taken);
-                contents.itemsCopy().forEach(newItems::add);
+                contents.itemCopyStream().forEach(newItems::add);
                 playInsertSound(player);
-                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems));
+                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems.stream().map(ItemStackTemplate::fromNonEmptyStack).toList()));
             }
         }
-        syncOrganSlot(player, stack);
         return true;
     }
 
@@ -229,24 +202,36 @@ public class PortableJukeboxItem extends BundleItem {
         if (stack.getCount() != 1) return false;
         if (action != ClickAction.SECONDARY || !slot.allowModification(player)) return false;
         BundleContents contents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        ItemStack oldStack = stack.copy();
         if (other.isEmpty()) {
             if (!contents.isEmpty()) {
                 ArrayList<ItemStack> newItems = new ArrayList<>();
-                contents.itemsCopy().forEach(newItems::add);
+                contents.itemCopyStream().forEach(newItems::add);
                 ItemStack removed = newItems.removeFirst();
                 playRemoveOneSound(player);
                 access.set(removed);
-                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems));
+                stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems.stream().map(ItemStackTemplate::fromNonEmptyStack).toList()));
             }
         } else if (canInsert(contents, other)) {
             ArrayList<ItemStack> newItems = new ArrayList<>();
             newItems.add(other.split(1));
-            contents.itemsCopy().forEach(newItems::add);
+            contents.itemCopyStream().forEach(newItems::add);
             playInsertSound(player);
-            stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems));
+            stack.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(newItems.stream().map(ItemStackTemplate::fromNonEmptyStack).toList()));
         }
-        updateAndSyncOrganSlot(player, stack, oldStack);
+        if (slot instanceof ResourceHandlerSlot resourceSlot
+            && resourceSlot.getResourceHandler() instanceof ChestCavityData data) {
+            BundleContents updated = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+            if (!contents.equals(updated)) {
+                int index = slot.getSlotIndex();
+                ItemStack organ = data.getStackInSlot(index);
+                ItemStack previous = organ.copy();
+                organ.set(DataComponents.BUNDLE_CONTENTS, updated);
+                OrganAttributeUtil.updateOrganAttributeModifier(data, index, previous, organ);
+                ChestCavityUtil.syncSlot(data, index, organ);
+                // 刷新 ResourceHandlerSlot 的缓存，供菜单随后调用 setChanged。
+                slot.getItem();
+            }
+        }
         return true;
     }
 
@@ -257,13 +242,14 @@ public class PortableJukeboxItem extends BundleItem {
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-        return !stack.has(DataComponents.HIDE_TOOLTIP) && !stack.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
+        TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        return !display.hideTooltip() && display.shows(DataComponents.BUNDLE_CONTENTS)
                ? Optional.ofNullable(stack.get(DataComponents.BUNDLE_CONTENTS)).map(PortableJukeboxTooltip::new)
                : Optional.empty();
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         // 由器官 tooltip 管线接管
     }
 }

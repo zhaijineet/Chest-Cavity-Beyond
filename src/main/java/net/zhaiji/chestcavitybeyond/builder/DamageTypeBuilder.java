@@ -14,7 +14,7 @@ public class DamageTypeBuilder {
     private DeathMessageType deathMessageType = DeathMessageType.DEFAULT;
 
     public DamageTypeBuilder(ResourceKey<DamageType> resourceKey) {
-        msgId = resourceKey.location().getNamespace() + "." + resourceKey.location().getPath();
+        msgId = resourceKey.identifier().getNamespace() + "." + resourceKey.identifier().getPath();
     }
 
     public static DamageTypeBuilder builder(ResourceKey<DamageType> resourceKey) {

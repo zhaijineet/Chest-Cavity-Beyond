@@ -1,6 +1,5 @@
 package net.zhaiji.chestcavitybeyond.util;
 
-import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,22 +34,18 @@ public class RespawnSafetyUtil {
 
         List<Integer> emptySlots = collectEmptySlots(data);
         int emptyIndex = 0;
-        NonNullList<ItemStack> organs = data.getOrgans();
 
         for (Item organ : needed) {
             ItemStack newStack = organ.getDefaultInstance();
             if (emptyIndex < emptySlots.size()) {
                 int slot = emptySlots.get(emptyIndex);
-                ItemStack oldStack = organs.get(slot);
-                organs.set(slot, newStack);
-                ChestCavityUtil.changeOrgan(data, slot, oldStack, newStack, false);
+                data.setStackInSlot(slot, newStack, false);
                 emptyIndex++;
             } else {
                 int replaceSlot = findReplaceableSlot(data);
                 if (replaceSlot == -1) break;
-                ItemStack oldStack = organs.get(replaceSlot);
-                organs.set(replaceSlot, newStack);
-                ChestCavityUtil.changeOrgan(data, replaceSlot, oldStack, newStack, false);
+                ItemStack oldStack = data.getStackInSlot(replaceSlot);
+                data.setStackInSlot(replaceSlot, newStack, false);
                 returnToPlayer(player, oldStack.copy());
             }
         }

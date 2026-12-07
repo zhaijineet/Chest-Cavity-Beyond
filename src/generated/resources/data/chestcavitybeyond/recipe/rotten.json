@@ -3,17 +3,12 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:difference",
-      "base": {
-        "tag": "chestcavitybeyond:organs/rotten"
-      },
-      "subtracted": {
-        "tag": "chestcavitybeyond:organs/bone"
-      }
+      "neoforge:ingredient_type": "neoforge:difference",
+      "base": "#chestcavitybeyond:organs/rotten",
+      "subtracted": "#chestcavitybeyond:organs/bone"
     }
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:rotten_flesh"
   }
 }

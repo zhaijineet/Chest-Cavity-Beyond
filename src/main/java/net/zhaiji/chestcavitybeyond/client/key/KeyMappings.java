@@ -1,11 +1,12 @@
 package net.zhaiji.chestcavitybeyond.client.key;
 
+import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySize;
 import net.zhaiji.chestcavitybeyond.client.screen.OrganSkillScreen;
 import net.zhaiji.chestcavitybeyond.network.server.packet.UseSkillPacket;
@@ -15,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class KeyMappings {
-    public static final String KEY_CATEGORY_TRANSLATABLE = "key.chestcavitybeyond.categories";
+    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(ChestCavityBeyond.of("organs"));
     public static final String OPEN_SKILL_GUI_TRANSLATABLE = "key.chestcavitybeyond.open_skill_gui";
     public static final String USE_ORGAN_SKILL_TRANSLATABLE = "key.chestcavitybeyond.use_organ_skill";
     public static final String DESCEND_VEHICLE_TRANSLATABLE = "key.chestcavitybeyond.vehicle_down";
@@ -32,7 +33,7 @@ public class KeyMappings {
             KeyConflictContext.UNIVERSAL,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_V,
-            KEY_CATEGORY_TRANSLATABLE
+            CATEGORY
     );
 
     // 使用器官技能
@@ -41,7 +42,7 @@ public class KeyMappings {
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_C,
-            KEY_CATEGORY_TRANSLATABLE
+            CATEGORY
     );
 
     // 乘坐实体下降
@@ -50,7 +51,7 @@ public class KeyMappings {
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_LCONTROL,
-            KEY_CATEGORY_TRANSLATABLE
+            CATEGORY
     );
 
     // 环形菜单切换上一个技能
@@ -59,7 +60,7 @@ public class KeyMappings {
             KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_LEFT,
-            KEY_CATEGORY_TRANSLATABLE
+            CATEGORY
     );
 
     // 环形菜单切换下一个技能
@@ -68,7 +69,7 @@ public class KeyMappings {
             KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_RIGHT,
-            KEY_CATEGORY_TRANSLATABLE
+            CATEGORY
     );
 
     // 环形菜单确认选择
@@ -77,7 +78,7 @@ public class KeyMappings {
             KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_SPACE,
-            KEY_CATEGORY_TRANSLATABLE
+            CATEGORY
     );
 
     // 快捷技能使用
@@ -88,12 +89,12 @@ public class KeyMappings {
                     KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM,
                     -1,
-                    KEY_CATEGORY_TRANSLATABLE
+                    CATEGORY
             );
         }
     }
 
-    public static KeyMapping register(String description, IKeyConflictContext keyConflictContext, InputConstants.Type inputType, int keyCode, String category) {
+    public static KeyMapping register(String description, IKeyConflictContext keyConflictContext, InputConstants.Type inputType, int keyCode, KeyMapping.Category category) {
         KeyMapping keyMapping = new KeyMapping(description, keyConflictContext, inputType, keyCode, category);
         USE_SKILLS_MAPPINGS.add(keyMapping);
         return keyMapping;
@@ -114,12 +115,12 @@ public class KeyMappings {
         if (USE_ORGAN_SKILL.isActiveAndMatches(key)) {
             int selectedSlot = ChestCavityUtil.getData(Minecraft.getInstance().player).getSelectedSlot();
             if (selectedSlot != -1) {
-                PacketDistributor.sendToServer(new UseSkillPacket(selectedSlot));
+                ClientPacketDistributor.sendToServer(new UseSkillPacket(selectedSlot));
             }
         }
         for (int i = 0; i < USE_SKILLS_MAPPINGS.size(); i++) {
             if (USE_SKILLS_MAPPINGS.get(i).isActiveAndMatches(key)) {
-                PacketDistributor.sendToServer(new UseSkillPacket(i));
+                ClientPacketDistributor.sendToServer(new UseSkillPacket(i));
             }
         }
     }

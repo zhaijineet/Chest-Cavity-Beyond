@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "chestcavitybeyond:active_breeze_rod"
-    }
+    "chestcavitybeyond:active_breeze_rod"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:breeze_rod"
   }
 }

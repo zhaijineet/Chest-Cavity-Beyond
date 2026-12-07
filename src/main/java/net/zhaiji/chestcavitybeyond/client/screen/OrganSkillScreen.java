@@ -1,16 +1,18 @@
 package net.zhaiji.chestcavitybeyond.client.screen;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.util.ARGB;
+import org.joml.Matrix3x2f;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -96,8 +98,8 @@ public class OrganSkillScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         float radiusIn = 50;
         float radiusOut = radiusIn * 1.8F;
         float itemRadius = (radiusIn + radiusOut) * 0.5f;
@@ -133,28 +135,20 @@ public class OrganSkillScreen extends Screen {
         if (focusedIndex != -1) {
             selected = focusedIndex;
         }
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        Matrix3x2f pose = new Matrix3x2f(guiGraphics.pose());
+        int radius = Mth.ceil(radiusOut);
+        ScreenRectangle bounds = new ScreenRectangle(centerX - radius, centerY - radius, 2 * radius, 2 * radius)
+                .transformMaxBounds(pose);
         for (int i = 0; i < count; i++) {
             float sliceLeft = (((i - 0.5f) / count) - 0.25f) * 360;
             float sliceRight = (((i + 0.5f) / count) - 0.25f) * 360;
-            if (selected == i) {
-                drawSlice(buffer, centerX, centerY, 10, radiusIn, radiusOut, sliceLeft, sliceRight, 63, 161, 191, 60);
-            } else
-                drawSlice(buffer, centerX, centerY, 10, radiusIn, radiusOut, sliceLeft, sliceRight, 0, 0, 0, 64);
+            int color = selected == i ? ARGB.color(60, 63, 161, 191) : ARGB.color(64, 0, 0, 0);
+            guiGraphics.submitGuiElementRenderState(new SkillSlice(
+                    pose, bounds, centerX, centerY, radiusIn, radiusOut, sliceLeft, sliceRight, color));
         }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        RenderSystem.disableBlend();
         if (selected != -1) {
-            guiGraphics.drawCenteredString(font, organs.get(selected).getHoverName(), centerX, (height - font.lineHeight) / 2, 16777215);
+            guiGraphics.centeredText(font, organs.get(selected).getHoverName(), centerX, (height - font.lineHeight) / 2, -1);
         }
-        poseStack.popPose();
 
         for (int i = 0; i < count; i++) {
             float angle1 = ((i / (float) count) - 0.25f) * 2 * (float) Math.PI;
@@ -162,49 +156,56 @@ public class OrganSkillScreen extends Screen {
             float posY = centerY - 8 + itemRadius * (float) Math.sin(angle1);
             ItemStack itemStack = organs.get(i);
             if (itemStack != null) {
-                guiGraphics.renderItem(itemStack, (int) posX, (int) posY);
-                guiGraphics.renderItemDecorations(font, itemStack, (int) posX, (int) posY);
+                guiGraphics.item(itemStack, (int) posX, (int) posY);
+                guiGraphics.itemDecorations(font, itemStack, (int) posX, (int) posY);
             }
         }
     }
 
-    public void drawSlice(BufferBuilder buffer, float x, float y, float z, float radiusIn, float radiusOut, float startAngle, float endAngle, int r, int g, int b, int a) {
-        float angle = endAngle - startAngle;
-        // 扇形再次切片，用多个四边形拼成圆形
-        int sections = Math.max(1, Mth.ceil(angle / 5f));
+    private record SkillSlice(Matrix3x2f pose, ScreenRectangle bounds, float x, float y,
+                              float innerRadius, float outerRadius, float startAngle, float endAngle,
+                              int color) implements GuiElementRenderState {
+        @Override
+        public void buildVertices(VertexConsumer vertices) {
+            int sections = Math.max(1, Mth.ceil((endAngle - startAngle) / 5.0F));
+            float start = (float) Math.toRadians(startAngle);
+            float step = (float) Math.toRadians(endAngle - startAngle) / sections;
+            for (int i = 0; i < sections; i++) {
+                vertex(vertices, start + i * step, outerRadius);
+                vertex(vertices, start + i * step, innerRadius);
+                vertex(vertices, start + (i + 1) * step, innerRadius);
+                vertex(vertices, start + (i + 1) * step, outerRadius);
+            }
+        }
 
-        // 转弧度
-        startAngle = (float) Math.toRadians(startAngle);
-        endAngle = (float) Math.toRadians(endAngle);
-        angle = endAngle - startAngle;
+        private void vertex(VertexConsumer vertices, float angle, float radius) {
+            vertices.addVertexWith2DPose(pose, x + radius * (float) Math.cos(angle),
+                    y + radius * (float) Math.sin(angle)).setColor(color);
+        }
 
-        for (int i = 0; i < sections; i++) {
-            float angle1 = startAngle + ((float) i / sections) * angle;
-            float angle2 = startAngle + ((float) (i + 1) / sections) * angle;
+        @Override
+        public RenderPipeline pipeline() {
+            return RenderPipelines.GUI;
+        }
 
-            float pos1InX = x + radiusIn * (float) Math.cos(angle1);
-            float pos1InY = y + radiusIn * (float) Math.sin(angle1);
-            float pos1OutX = x + radiusOut * (float) Math.cos(angle1);
-            float pos1OutY = y + radiusOut * (float) Math.sin(angle1);
-            float pos2OutX = x + radiusOut * (float) Math.cos(angle2);
-            float pos2OutY = y + radiusOut * (float) Math.sin(angle2);
-            float pos2InX = x + radiusIn * (float) Math.cos(angle2);
-            float pos2InY = y + radiusIn * (float) Math.sin(angle2);
+        @Override
+        public TextureSetup textureSetup() {
+            return TextureSetup.noTexture();
+        }
 
-            buffer.addVertex(pos1OutX, pos1OutY, z).setColor(r, g, b, a);
-            buffer.addVertex(pos1InX, pos1InY, z).setColor(r, g, b, a);
-            buffer.addVertex(pos2InX, pos2InY, z).setColor(r, g, b, a);
-            buffer.addVertex(pos2OutX, pos2OutY, z).setColor(r, g, b, a);
+        @Override
+        public ScreenRectangle scissorArea() {
+            return null;
         }
     }
 
     /**
      * meme
      */
-    public void DVDRender(GuiGraphics guiGraphics, float partialTick) {
-        PoseStack poseStack = guiGraphics.pose();
+    public void DVDRender(GuiGraphicsExtractor guiGraphics, float partialTick) {
+        var poseStack = guiGraphics.pose();
         String DVD = "DVD";
-        poseStack.pushPose();
+        poseStack.pushMatrix();
         int textWidth = font.width(DVD) * 3;
         int textHeight = font.lineHeight * 3;
         if (dvdX + textWidth > width || dvdX < 0) {
@@ -217,20 +218,20 @@ public class OrganSkillScreen extends Screen {
         }
         dvdX += dvdXSpeed * partialTick;
         dvdY += dvdYSpeed * partialTick;
-        poseStack.translate(dvdX, dvdY, 0);
-        poseStack.scale(3, 3, 1);
-        guiGraphics.drawString(font, DVD, 0, 0, -1);
-        poseStack.popPose();
+        poseStack.translate((float) dvdX, (float) dvdY);
+        poseStack.scale(3, 3);
+        guiGraphics.text(font, DVD, 0, 0, -1);
+        poseStack.popMatrix();
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             changeSelectedSlot();
             onClose();
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -246,8 +247,8 @@ public class OrganSkillScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
+    public boolean keyPressed(KeyEvent event) {
+        InputConstants.Key key = InputConstants.getKey(event);
         int count = organs.size();
         // 个人习惯，按e键也会关闭此界面
         if (minecraft.options.keyInventory.isActiveAndMatches(key)) {
@@ -273,7 +274,7 @@ public class OrganSkillScreen extends Screen {
             onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     /**

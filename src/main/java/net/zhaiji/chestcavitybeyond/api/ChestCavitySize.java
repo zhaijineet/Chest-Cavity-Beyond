@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond.api;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
@@ -110,9 +110,9 @@ public enum ChestCavitySize implements StringRepresentable {
     }
 
     /**
-     * 获取该容量对应的 GUI 纹理 ResourceLocation
+     * 获取该容量对应的 GUI 纹理 Identifier
      */
-    public ResourceLocation getTextureLocation() {
-        return ResourceLocation.fromNamespaceAndPath(ChestCavityBeyond.MOD_ID, "textures/gui/" + textureName + ".png");
+    public Identifier getTextureLocation() {
+        return Identifier.fromNamespaceAndPath(ChestCavityBeyond.MOD_ID, "textures/gui/" + textureName + ".png");
     }
 }

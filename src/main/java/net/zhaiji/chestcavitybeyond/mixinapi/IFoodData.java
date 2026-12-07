@@ -34,4 +34,5 @@ public interface IFoodData {
      * @return 食物
      */
     ItemStack getFood();
+    float chestCavityBeyond$getExhaustionLevel();
 }

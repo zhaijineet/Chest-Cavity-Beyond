@@ -4,13 +4,13 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.network.client.ClientPacketHandler;
 
 public record UnopenableChestCavityMessagePacket(int entityId) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<UnopenableChestCavityMessagePacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(ChestCavityBeyond.MOD_ID, "unopenable_cavity_message"));
+    public static final CustomPacketPayload.Type<UnopenableChestCavityMessagePacket> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ChestCavityBeyond.MOD_ID, "unopenable_cavity_message"));
 
     public static final StreamCodec<ByteBuf, UnopenableChestCavityMessagePacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT,

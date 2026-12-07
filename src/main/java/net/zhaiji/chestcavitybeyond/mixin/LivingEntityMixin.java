@@ -1,5 +1,6 @@
 package net.zhaiji.chestcavitybeyond.mixin;
 
+import net.minecraft.server.level.ServerLevel;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -53,11 +54,11 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity,
      * 根据熔岩游泳速度属性提升熔岩中的移动速度，对齐水中 SWIM_SPEED 的应用方式
      */
     @ModifyArg(
-        method = "travel",
+        method = "travelInLava",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V",
-            ordinal = 1
+            ordinal = 0
         ),
         index = 0
     )
@@ -69,11 +70,11 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity,
      * 浅熔岩水平衰减对齐水的疾跑机制：疾跑时提升水平衰减，垂直衰减保持 0.8 不变
      */
     @ModifyArgs(
-        method = "travel",
+        method = "travelInLava",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/phys/Vec3;multiply(DDD)Lnet/minecraft/world/phys/Vec3;",
-            ordinal = 1
+            ordinal = 0
         )
     )
     public void chestCavityBeyond$travel$multiply(Args args) {
@@ -86,7 +87,7 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity,
      * 深熔岩水平衰减对齐浅熔岩疾跑机制，垂直衰减保持原版 0.5 不变
      */
     @WrapOperation(
-        method = "travel",
+        method = "travelInLava",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/phys/Vec3;scale(D)Lnet/minecraft/world/phys/Vec3;",
@@ -102,7 +103,7 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity,
      * 按 LAVA_SWIM_SPEED 属性值减缓熔岩额外的下沉重力，对齐水（水无额外重力）
      */
     @ModifyArg(
-        method = "travel",
+        method = "travelInLava",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;",
@@ -159,11 +160,11 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity,
      * 非 onGround 时强制返回 false 使熔岩分支正常执行，LAVA_SWIM_SPEED 属性正常应用
      */
     @ModifyExpressionValue(
-        method = "travel",
+        method = "shouldTravelInFluid",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;canStandOnFluid(Lnet/minecraft/world/level/material/FluidState;)Z",
-            ordinal = 1
+            ordinal = 0
         )
     )
     public boolean chestCavityBeyond$travel$canStandOnFluid(boolean original) {
@@ -192,35 +193,17 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntity,
      * 应用发射效果
      */
     @Inject(
-        method = "hurt",
+        method = "hurtServer",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V",
             shift = At.Shift.AFTER
         )
     )
-    public void chestCavityBeyond$hurt(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    public void chestCavityBeyond$hurt(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         MixinUtil.applyLaunchEffect(self(), source);
     }
 
-
-    /**
-     * 如果有腐食消化，则不会附加食物的中毒和饥饿
-     */
-    @WrapOperation(
-        method = "addEatEffect",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z"
-        )
-    )
-    public boolean chestCavityBeyond$addEatEffect(LivingEntity instance, MobEffectInstance effectInstance, Operation<Boolean> original) {
-        if (MixinUtil.shouldAddEatEffect(instance, effectInstance)) {
-            return original.call(instance, effectInstance);
-        } else {
-            return false;
-        }
-    }
 
     @Override
     public void chestCavityBeyond$onEffectUpdated(MobEffectInstance effectInstance, boolean forced, @Nullable Entity entity) {

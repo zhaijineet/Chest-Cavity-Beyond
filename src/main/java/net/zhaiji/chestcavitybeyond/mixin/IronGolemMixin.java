@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.AbstractGolem;
-import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
@@ -26,7 +26,7 @@ public abstract class IronGolemMixin extends AbstractGolem {
             method = "mobInteract",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"
+                    target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z"
             )
     )
     public boolean chestCavityBeyond$mobInteract(boolean original) {
@@ -40,7 +40,7 @@ public abstract class IronGolemMixin extends AbstractGolem {
             method = "mobInteract",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/animal/IronGolem;heal(F)V"
+                    target = "Lnet/minecraft/world/entity/animal/golem/IronGolem;heal(F)V"
             )
     )
     public void chestCavityBeyond$modifyHeal(IronGolem instance, float v) {

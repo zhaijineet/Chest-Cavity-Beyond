@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
 import mezz.jei.api.ingredients.IIngredientRenderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -18,7 +18,7 @@ public final class JeiEntityIngredientRenderer implements IIngredientRenderer<Je
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, JeiEntityIngredient ingredient) {
+    public void render(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient) {
         JeiEntityCache.getOrCreate(ingredient.entityType()).ifPresent(livingEntity -> JeiEntitySlotRenderer.render(
             livingEntity,
             0,

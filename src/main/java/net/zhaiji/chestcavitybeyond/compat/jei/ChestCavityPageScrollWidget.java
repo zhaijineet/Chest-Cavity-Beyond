@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.vertex.PoseStack;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
@@ -11,17 +11,16 @@ import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
 import mezz.jei.api.gui.widgets.ISlottedRecipeWidget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.api.AttributeBonus;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
 import net.zhaiji.chestcavitybeyond.util.TooltipUtil;
-import org.joml.Matrix4f;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +31,7 @@ import java.util.Optional;
  * 器官网格 + 实体网格统一在一个可滚动区域内，
  * 背景图、标题、图标随滚动一起移动。
  * <p>
- * 默认可见区域 = 3排器官 + 2排实体 = 127px 高。
+ * 默认可见区域容纳 3 排器官和 2 排实体。
  * 超出部分通过右侧滚动条控制。
  */
 public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiInputHandler {
@@ -53,11 +52,11 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
     public static final int FIRST_SLOT_INNER_X = 8;
     public static final int FIRST_SLOT_Y = 18;
     // 可见区域
-    public static final int VISIBLE_HEIGHT = 127;
     public static final int WIDGET_WIDTH = 213;
     public static final int BG_OFFSET_X = (WIDGET_WIDTH - BG_WIDTH) / 2;
     // 实体模型区域：5列 × 35px，居中于背景宽度
     public static final int ENTITY_SLOT_SIZE = 35;
+    public static final int VISIBLE_HEIGHT = BG_HEIGHTS[0] + ENTITY_GAP + 2 * ENTITY_SLOT_SIZE;
     public static final int ENTITY_COLS = 5;
     public static final int ENTITY_RENDER_MARGIN = 2;
     public static final int ENTITY_AREA_X = BG_OFFSET_X + (BG_WIDTH - ENTITY_COLS * ENTITY_SLOT_SIZE) / 2;
@@ -75,7 +74,7 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
     // 图标纹理（sprite sheet: 3列×2行，每格7×7）
     // Row0: [0,0]需要呼吸 [7,0]需要健康 [14,0]额外属性
     // Row1: [0,7]不需要呼吸 [7,7]不需要健康 [14,7]空白
-    private static final ResourceLocation ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier ICON_TEXTURE = Identifier.fromNamespaceAndPath(
         ChestCavityBeyond.MOD_ID,
         "textures/gui/jei/jei_chest_cavity_widget.png"
     );
@@ -91,8 +90,6 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
     private final List<IndexedSlot> entitySlots;
     private final JeiEntityRecipeSlotRenderer entityRecipeSlotRenderer;
     private final int organRows;
-    private final int bgHeight;
-    private final int totalContentHeight;
     private final int hiddenAmount;
     // 滚动状态
     private float scrollOffsetY = 0;
@@ -116,11 +113,9 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
         this.entityRecipeSlotRenderer = entityRecipeSlotRenderer;
 
         organRows = display.getSlots() / GRID_COLS;
-        bgHeight = getBgHeight(organRows);
-
-        int entityRows = entitySlots.isEmpty() ? 0 : (int) Math.ceil((double) entitySlots.size() / ENTITY_COLS);
+        int entityRows = Math.ceilDiv(entitySlots.size(), ENTITY_COLS);
         int entityAreaHeight = entityRows > 0 ? ENTITY_GAP + entityRows * ENTITY_SLOT_SIZE : 0;
-        totalContentHeight = bgHeight + entityAreaHeight;
+        int totalContentHeight = getBgHeight(organRows) + entityAreaHeight;
         hiddenAmount = Math.max(totalContentHeight - VISIBLE_HEIGHT, 0);
     }
 
@@ -157,23 +152,14 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
     }
 
     @Override
-    public void drawWidget(GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void drawWidget(GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         int scrollPixels = Math.round(hiddenAmount * scrollOffsetY);
 
         // 绘制滚动条
         drawScrollbar(guiGraphics);
 
         // scissor裁剪到 widget 可见区域（水平方向不裁剪，仅限制垂直滚动溢出）
-        PoseStack poseStack = guiGraphics.pose();
-        Matrix4f pose = poseStack.last().pose();
-        int screenX = (int) (pose.m30());
-        int screenY = (int) (pose.m31());
-        guiGraphics.enableScissor(
-            screenX,
-            screenY,
-            screenX + WIDGET_WIDTH,
-            screenY + VISIBLE_HEIGHT
-        );
+        guiGraphics.enableScissor(0, 0, WIDGET_WIDTH, VISIBLE_HEIGHT);
 
         // 绘制背景图
         int bgIndex = organRows - 3;
@@ -184,22 +170,22 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
         // 绘制标题
         Component title = Component.translatable(ChestCavityType.getTranslationKey(display.typeId()));
         Minecraft minecraft = Minecraft.getInstance();
-        guiGraphics.drawString(minecraft.font, title, BG_OFFSET_X + FIRST_SLOT_INNER_X + 1, 5 - scrollPixels, 0x404040, false);
+        guiGraphics.text(minecraft.font, title, BG_OFFSET_X + FIRST_SLOT_INNER_X + 1, 5 - scrollPixels, 0xFF404040, false);
 
         // 绘制属性图标
         int iconY = ICON_Y - scrollPixels;
         List<AttributeBonus> typeBonuses = display.type().getTypeDefaultBonuses();
         if (!typeBonuses.isEmpty()) {
-            guiGraphics.blit(ICON_TEXTURE, ATTR_ICON_X, iconY, 14, 0, ICON_SIZE, ICON_SIZE, ICON_TEX_WIDTH, ICON_TEX_HEIGHT);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, ATTR_ICON_X, iconY, 14, 0, ICON_SIZE, ICON_SIZE, ICON_TEX_WIDTH, ICON_TEX_HEIGHT);
         }
 
         // 绘制呼吸图标
         int breathV = display.getNeedBreath() ? 0 : 7;
-        guiGraphics.blit(ICON_TEXTURE, BREATH_ICON_X, iconY, 0, breathV, ICON_SIZE, ICON_SIZE, ICON_TEX_WIDTH, ICON_TEX_HEIGHT);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, BREATH_ICON_X, iconY, 0, breathV, ICON_SIZE, ICON_SIZE, ICON_TEX_WIDTH, ICON_TEX_HEIGHT);
 
         // 绘制健康图标
         int healthV = display.getNeedHealth() ? 0 : 7;
-        guiGraphics.blit(ICON_TEXTURE, HEALTH_ICON_X, iconY, 7, healthV, ICON_SIZE, ICON_SIZE, ICON_TEX_WIDTH, ICON_TEX_HEIGHT);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, HEALTH_ICON_X, iconY, 7, healthV, ICON_SIZE, ICON_SIZE, ICON_TEX_WIDTH, ICON_TEX_HEIGHT);
 
         // 绘制器官网格slots
         for (IndexedSlot indexedSlot : organSlots) {
@@ -213,7 +199,7 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
             if (visibleY + SLOT_SIZE > 0 && visibleY < VISIBLE_HEIGHT) {
                 IRecipeSlotDrawable slot = indexedSlot.drawable();
                 slot.setPosition(contentX, visibleY);
-                slot.draw(guiGraphics);
+                slot.draw(guiGraphics,false);
             }
         }
 
@@ -230,7 +216,7 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
                 IRecipeSlotDrawable slot = indexedSlot.drawable();
                 slot.setPosition(contentX, visibleY);
                 entityRecipeSlotRenderer.setMousePosition(mouseX - contentX, mouseY - visibleY);
-                slot.draw(guiGraphics);
+                slot.draw(guiGraphics,false);
                 entityRecipeSlotRenderer.clearMousePosition();
             }
         }
@@ -307,7 +293,7 @@ public class ChestCavityPageScrollWidget implements ISlottedRecipeWidget, IJeiIn
         return Math.max(h, MIN_SCROLL_MARKER_HEIGHT);
     }
 
-    private void drawScrollbar(GuiGraphics guiGraphics) {
+    private void drawScrollbar(GuiGraphicsExtractor guiGraphics) {
         if (hiddenAmount <= 0) return;
 
         int scrollbarBgX = SCROLLBAR_X + SCROLLBAR_PADDING;

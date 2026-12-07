@@ -1,12 +1,11 @@
 package net.zhaiji.chestcavitybeyond.attachment;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -22,7 +21,8 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
@@ -55,7 +55,7 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
-public class ChestCavityData extends ItemStackHandler {
+public class ChestCavityData extends ItemStacksResourceHandler {
     private final List<IChestCavityTask> tasks = new ArrayList<>();
 
     /**
@@ -87,7 +87,7 @@ public class ChestCavityData extends ItemStackHandler {
 
     private ChestCavityType type;
 
-    private ChestCavitySize size;
+    private ChestCavitySize size = ChestCavitySize.DEFAULT_SIZE;
 
     private LivingEntity owner;
 
@@ -117,25 +117,26 @@ public class ChestCavityData extends ItemStackHandler {
     private UseOrganSkillGoal skillGoal;
 
     public ChestCavityData(IAttachmentHolder attachmentHolder) {
-        // TODO: 此处槽位是硬编码54，但大概率不会改？先写个TODO后续再优化
-        super(54);
+        super(ChestCavitySize.DEFAULT_SIZE.getSlots());
         if (attachmentHolder instanceof LivingEntity entity) {
             initializeOwner(entity, ChestCavityTypeManager.getType(entity));
         }
     }
 
     private ChestCavityData(LivingEntity owner, ChestCavityType type) {
-        super(54);
+        super(ChestCavitySize.DEFAULT_SIZE.getSlots());
         initializeOwner(owner, type);
     }
 
     private void initializeOwner(LivingEntity owner, ChestCavityType type) {
         this.owner = owner;
         this.type = type;
-        size = type.getSize();
+        updateSize(type.getSize());
         needBreath = type.getNeedBreath();
         needHealth = type.getNeedHealth();
-        filtrationTickOffset = ThreadLocalRandom.current().nextInt(ChestCavityBeyondServerConfig.FILTRATION_PERIOD.get());
+        if (!owner.level().isClientSide()) {
+            filtrationTickOffset = ThreadLocalRandom.current().nextInt(ChestCavityBeyondServerConfig.FILTRATION_PERIOD.get());
+        }
     }
 
     /**
@@ -223,7 +224,7 @@ public class ChestCavityData extends ItemStackHandler {
      */
     private void syncSelectedSlot() {
         if (owner.level().isClientSide()) {
-            PacketDistributor.sendToServer(new SyncSelectedSlotPacket(selectedSlot));
+            ClientPacketDistributor.sendToServer(new SyncSelectedSlotPacket(selectedSlot));
         } else if (owner instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, new SyncSelectedSlotPacket(selectedSlot));
         }
@@ -245,128 +246,98 @@ public class ChestCavityData extends ItemStackHandler {
         return size;
     }
 
-    @Override
     public void setSize(int size) {
         resize(ChestCavitySize.bySlots(size));
     }
 
-    @Override
+    public ItemStack getStackInSlot(int slot) {
+        return stacks.get(slot);
+    }
+
     public void setStackInSlot(int slot, ItemStack stack) {
-        ItemStack oldStack = getStackInSlot(slot);
-        super.setStackInSlot(slot, stack);
-        ChestCavityUtil.changeOrgan(this, slot, oldStack, stack);
+        setStackInSlot(slot, stack, true);
     }
 
-    @Override
+    public void setStackInSlot(int slot, ItemStack stack, boolean syncToClient) {
+        ItemStack previous = stacks.set(slot, stack);
+        if (!ItemStack.matches(previous, stack)) {
+            ChestCavityUtil.changeOrgan(this, slot, previous, stack, syncToClient);
+        }
+    }
+
     public int getSlots() {
-        return size.getSlots();
+        return size();
     }
 
     @Override
-    public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        ItemStack removeStack = super.extractItem(slot, amount, simulate);
-        if (!simulate) ChestCavityUtil.changeOrgan(this, slot, removeStack, getStackInSlot(slot));
-        return removeStack;
+    protected void onContentsChanged(int slot, ItemStack previous) {
+        ItemStack current = getStackInSlot(slot);
+        if (!ItemStack.matches(previous, current)) {
+            ChestCavityUtil.changeOrgan(this, slot, previous, current);
+        }
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putBoolean("init", init);
-        ListTag itemsTag = new ListTag();
-        for (int i = 0; i < getSlots(); i++) {
-            if (!stacks.get(i).isEmpty()) {
-                CompoundTag itemTag = new CompoundTag();
-                itemTag.putInt("slot", i);
-                itemsTag.add(stacks.get(i).save(provider, itemTag));
+    public void serialize(ValueOutput output) {
+        output.putBoolean("init", init);
+        ValueOutput.ValueOutputList items = output.childrenList("items");
+        for (int slot = 0; slot < getSlots(); slot++) {
+            ItemStack stack = stacks.get(slot);
+            if (!stack.isEmpty()) {
+                ValueOutput item = items.addChild();
+                item.putInt("slot", slot);
+                item.store("stack", ItemStack.CODEC, stack);
             }
         }
-        compoundTag.put("items", itemsTag);
 
-        compoundTag.putInt("selectedSlot", selectedSlot);
-        compoundTag.putBoolean("needBreath", needBreath);
-        compoundTag.putBoolean("needHealth", needHealth);
-        compoundTag.putInt("chestCavitySize", size.getId());
-        // 序列化可序列化的tasks
-        ListTag tasksList = new ListTag();
+        output.putInt("selectedSlot", selectedSlot);
+        output.putBoolean("needBreath", needBreath);
+        output.putBoolean("needHealth", needHealth);
+        output.putInt("chestCavitySize", size.getId());
+        ValueOutput.ValueOutputList savedTasks = output.childrenList("tasks");
         for (IChestCavityTask task : tasks) {
             if (task instanceof ISerializableTask serializableTask) {
-                CompoundTag taskTag = new CompoundTag();
-                taskTag.putString("type", serializableTask.getType().toString());
-                taskTag.put("data", serializableTask.serializeNBT(provider));
-                tasksList.add(taskTag);
+                ValueOutput savedTask = savedTasks.addChild();
+                savedTask.store("type", Identifier.CODEC, serializableTask.getType());
+                savedTask.store("data", CompoundTag.CODEC, serializableTask.serializeNBT(owner.registryAccess()));
             }
         }
-        compoundTag.put("tasks", tasksList);
-        return compoundTag;
     }
 
-    /**
-     * 此处进行了重构，需要增加向后兼容
-     * <p>
-     * 下一个1.4.0版本再改回来
-     * </p>
-     */
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+    public void deserialize(ValueInput input) {
         stacks.clear();
 
-        if (nbt.contains("init")) {
-            init = nbt.getBoolean("init");
-        } else {
-            // 老存档（≤1.8.1）未序列化 init 字段，存在 attachment 数据即说明之前已初始化过，
-            // 强制修正为 true，避免错误状态被 serializeNBT 再次保存而延续
-            // TODO 2.0.0之后删除
-            init = true;
-        }
-        // 读取胸腔容量：优先读新字段 chestCavitySize，兜底读旧字段 Size
-        if (nbt.contains("chestCavitySize", Tag.TAG_INT)) {
-            size = ChestCavitySize.byId(nbt.getInt("chestCavitySize"));
-        } else if (nbt.contains("Size", Tag.TAG_INT)) {
-            size = ChestCavitySize.bySlots(nbt.getInt("Size"));
-        } else {
-            size = type != null ? type.getSize() : ChestCavitySize.DEFAULT_SIZE;
-        }
+        // 旧存档存在附件但没有 init 字段时，视为已经初始化。
+        init = input.getBooleanOr("init", true);
+        updateSize(input.getInt("chestCavitySize").map(ChestCavitySize::byId)
+                .or(() -> input.getInt("Size").map(ChestCavitySize::bySlots))
+                .orElse(type != null ? type.getSize() : ChestCavitySize.DEFAULT_SIZE));
 
-        // 读取物品：同时兼容旧格式大写 "Items" 和新格式小写 "items"
-        String itemsKey = nbt.contains("items", Tag.TAG_LIST) ? "items" : "Items";
-        ListTag tagList = nbt.getList(itemsKey, Tag.TAG_COMPOUND);
-        for (int i = 0; i < tagList.size(); i++) {
-            CompoundTag itemTags = tagList.getCompound(i);
-            // 同时兼容旧格式大写 "Slot" 和新格式小写 "slot"
-            int slot = itemTags.contains("slot", Tag.TAG_INT) ? itemTags.getInt("slot") : itemTags.getInt("Slot");
+        for (ValueInput item : input.childrenList("items").orElseGet(() -> input.childrenListOrEmpty("Items"))) {
+            int slot = item.getInt("slot").orElseGet(() -> item.getIntOr("Slot", -1));
             if (slot >= 0 && slot < getSlots()) {
-                ItemStack.parse(provider, itemTags).ifPresent(stack -> stacks.set(slot, stack));
+                // 1.21.1 将物品字段直接保存到槽位条目中。
+                item.read("stack", ItemStack.CODEC).or(() -> item.read(ItemStack.MAP_CODEC))
+                        .ifPresent(stack -> stacks.set(slot, stack));
             }
         }
 
-        selectedSlot = nbt.getInt("selectedSlot");
-        needBreath = nbt.getBoolean("needBreath");
-        needHealth = nbt.getBoolean("needHealth");
+        selectedSlot = input.getIntOr("selectedSlot", 0);
+        needBreath = input.getBooleanOr("needBreath", false);
+        needHealth = input.getBooleanOr("needHealth", false);
 
-        // 由于客户端本身设计有专有task，排除客户端的task反序列化，避免同步数据时清楚客户端task
         if (!owner.level().isClientSide()) {
-            // 反序列化tasks
             tasks.clear();
-            ListTag tasksList = nbt.getList("tasks", Tag.TAG_COMPOUND);
-            for (int i = 0; i < tasksList.size(); i++) {
-                CompoundTag taskTag = tasksList.getCompound(i);
-                ResourceLocation type = ResourceLocation.parse(taskTag.getString("type"));
-                CompoundTag data = taskTag.getCompound("data");
-                IChestCavityTask task = TaskManager.deserializeTask(this, type, provider, data);
+            for (ValueInput savedTask : input.childrenListOrEmpty("tasks")) {
+                var taskType = savedTask.read("type", Identifier.CODEC);
+                if (taskType.isEmpty()) continue;
+                CompoundTag data = savedTask.read("data", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+                IChestCavityTask task = TaskManager.deserializeTask(this, taskType.get(), owner.registryAccess(), data);
                 if (task != null) {
                     tasks.add(task);
                 }
             }
-        }
-
-        onLoad();
-    }
-
-    @Override
-    protected void validateSlotIndex(int slot) {
-        if (slot < 0 || slot >= getSlots()) {
-            throw new RuntimeException("Slot " + slot + " not in valid range - [0," + getSlots() + ")");
         }
     }
 
@@ -406,16 +377,21 @@ public class ChestCavityData extends ItemStackHandler {
     }
 
     /**
-     * 仅更新胸腔大小字段，不触发 resize 的副作用（缩小不掉落物品、不关闭菜单等）
+     * 更新胸腔容量并保留仍在范围内的器官，不触发 resize 的副作用（缩小不掉落物品、不关闭菜单等）
      * <p>
      * 供网络反序列化（{@link ChestCavityDataSyncHandler#read}）和 menu 初始化直接设置 size 使用，
      * 避免触发 resize 的掉落/关菜单副作用。
      * </p>
      */
     public void updateSize(ChestCavitySize newSize) {
-        if (size != newSize) {
-            size = newSize;
+        if (size == newSize) return;
+
+        NonNullList<ItemStack> resized = NonNullList.withSize(newSize.getSlots(), ItemStack.EMPTY);
+        for (int i = 0; i < Math.min(size(), resized.size()); i++) {
+            resized.set(i, stacks.get(i));
         }
+        setStacks(resized);
+        size = newSize;
     }
 
     /**
@@ -450,7 +426,7 @@ public class ChestCavityData extends ItemStackHandler {
                 } else {
                     // 非玩家实体，直接掉落
                     for (ItemStack stack : excess) {
-                        owner.spawnAtLocation(stack);
+                        owner.spawnAtLocation(serverLevel, stack);
                     }
                 }
             }
@@ -483,12 +459,10 @@ public class ChestCavityData extends ItemStackHandler {
     }
 
     /**
-     * 获取所有器官
-     *
-     * @return 器官列表
+     * 获取当前胸腔槽位的列表副本
      */
     public NonNullList<ItemStack> getOrgans() {
-        return stacks;
+        return copyToList();
     }
 
     /**
@@ -914,7 +888,7 @@ public class ChestCavityData extends ItemStackHandler {
         double photosynthesis = getCurrentValue(InitAttribute.PHOTOSYNTHESIS);
         if (photosynthesis <= 0) return;
         Level level = owner.level();
-        if (!level.isDay() || !level.canSeeSky(owner.blockPosition())) return;
+        if (!level.isBrightOutside() || !level.canSeeSky(owner.blockPosition())) return;
         photosynthesisTimer += photosynthesis;
         if (photosynthesisTimer >= 800) {
             photosynthesisTimer = 0;

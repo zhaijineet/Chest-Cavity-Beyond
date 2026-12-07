@@ -4,7 +4,7 @@ import com.google.common.collect.Multimap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -58,7 +58,7 @@ public class ChestCavityUtil {
      * @param index 槽位索引
      * @return 槽位id
      */
-    public static ResourceLocation getSlotId(int index) {
+    public static Identifier getSlotId(int index) {
         return ChestCavityBeyond.of("organ_" + index);
     }
 
@@ -420,7 +420,7 @@ public class ChestCavityUtil {
             }
             instances.add(temp);
         }
-        return new PotionContents(Optional.empty(), Optional.empty(), instances);
+        return new PotionContents(Optional.empty(), Optional.empty(), instances, Optional.empty());
     }
 
     /**

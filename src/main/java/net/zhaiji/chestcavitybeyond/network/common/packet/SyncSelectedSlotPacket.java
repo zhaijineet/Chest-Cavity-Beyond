@@ -4,9 +4,8 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.network.client.ClientPacketHandler;
 import net.zhaiji.chestcavitybeyond.network.server.ServerPacketHandler;
 
 /**
@@ -23,14 +22,8 @@ public record SyncSelectedSlotPacket(int slot) implements CustomPacketPayload {
         SyncSelectedSlotPacket::new
     );
 
-    /**
-     * 双向处理器，客户端/服务端分别分流到对应 handler
-     */
-    public static DirectionalPayloadHandler<SyncSelectedSlotPacket> handler() {
-        return new DirectionalPayloadHandler<>(
-            (packet, context) -> context.enqueueWork(() -> ClientPacketHandler.handlerSyncSelectedSlotPacket(context.player(), packet)),
-            (packet, context) -> context.enqueueWork(() -> ServerPacketHandler.handlerSyncSelectedSlotPacket(context.player(), packet))
-        );
+    public static void handleServer(SyncSelectedSlotPacket packet, IPayloadContext context) {
+        context.enqueueWork(() -> ServerPacketHandler.handlerSyncSelectedSlotPacket(context.player(), packet));
     }
 
     @Override

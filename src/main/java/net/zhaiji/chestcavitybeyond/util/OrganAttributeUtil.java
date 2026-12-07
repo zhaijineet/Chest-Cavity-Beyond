@@ -2,7 +2,7 @@ package net.zhaiji.chestcavitybeyond.util;
 
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -41,7 +41,7 @@ public class OrganAttributeUtil {
      * @param operation 计算方式
      * @return 修饰符
      */
-    public static AttributeModifier createModifier(ResourceLocation id, double value, AttributeModifier.Operation operation) {
+    public static AttributeModifier createModifier(Identifier id, double value, AttributeModifier.Operation operation) {
         return new AttributeModifier(id, value, operation);
     }
 
@@ -63,7 +63,7 @@ public class OrganAttributeUtil {
      * @param value 值
      * @return 修饰符
      */
-    public static AttributeModifier createAddValueModifier(ResourceLocation id, double value) {
+    public static AttributeModifier createAddValueModifier(Identifier id, double value) {
         return createModifier(id, value, AttributeModifier.Operation.ADD_VALUE);
     }
 
@@ -85,7 +85,7 @@ public class OrganAttributeUtil {
      * @param value 值
      * @return 修饰符
      */
-    public static AttributeModifier createMultipliedBaseModifier(ResourceLocation id, double value) {
+    public static AttributeModifier createMultipliedBaseModifier(Identifier id, double value) {
         return createModifier(id, value, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -107,7 +107,7 @@ public class OrganAttributeUtil {
      * @param value 值
      * @return 修饰符
      */
-    public static AttributeModifier createMultipliedTotalModifier(ResourceLocation id, double value) {
+    public static AttributeModifier createMultipliedTotalModifier(Identifier id, double value) {
         return createModifier(id, value, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
@@ -190,7 +190,7 @@ public class OrganAttributeUtil {
         Collection<AttributeModifier> after
     ) {
         if (before.size() != after.size()) return false;
-        Map<ResourceLocation, AttributeModifier> afterById = new HashMap<>();
+        Map<Identifier, AttributeModifier> afterById = new HashMap<>();
         for (AttributeModifier modifier : after) {
             afterById.put(modifier.id(), modifier);
         }
@@ -247,7 +247,7 @@ public class OrganAttributeUtil {
             )
         );
         ChestCavityType type = data.getType();
-        ResourceLocation slotId = ChestCavityUtil.getSlotId(index);
+        Identifier slotId = ChestCavityUtil.getSlotId(index);
         // 移除旧器官加成
         for (Holder<Attribute> attribute : removeModifiers.keySet()) {
             removeModifier(entity, attribute, removeModifiers.get(attribute));

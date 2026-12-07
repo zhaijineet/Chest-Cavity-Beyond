@@ -1,6 +1,6 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-record JeiEntityIngredientUid(String ingredientTypeUid, ResourceLocation entityTypeResourceLocation) {
+record JeiEntityIngredientUid(String ingredientTypeUid, Identifier entityTypeIdentifier) {
 }

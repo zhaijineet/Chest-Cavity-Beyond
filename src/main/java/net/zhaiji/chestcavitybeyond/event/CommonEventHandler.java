@@ -1,5 +1,8 @@
 package net.zhaiji.chestcavitybeyond.event;
 
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -453,11 +456,11 @@ public class CommonEventHandler {
             }
         }
         boolean isProjectile = source.is(DamageTypeTags.IS_PROJECTILE);
-        boolean isWaterPotion = source.getDirectEntity() instanceof ThrownPotion potion
+        boolean isWaterPotion = source.getDirectEntity() instanceof ThrownSplashPotion potion
                                 && potion.getItem().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
         // 注意：isDamageSourceBlocked 仅检测原版及使用原版格挡逻辑的盾牌格挡；
         // 其他 mod 若自定义格挡机制（绕过 isDamageSourceBlocked），此处检测可能失效。
-        if ((isProjectile || isWaterPotion) && !entity.isDamageSourceBlocked(source)) {
+        if ((isProjectile || isWaterPotion) && !wouldBlockDamage(entity, source, event.getAmount())) {
             double ender = data.getCurrentValue(InitAttribute.ENDER);
             if (data.getCurrentValue(InitAttribute.PROJECTILE_DODGE) > 0 && ender > 0) {
                 OrganSkillUtil.randomTeleport(entity, ender);
@@ -578,7 +581,7 @@ public class CommonEventHandler {
         DamageSource source = event.getSource();
         if (!source.is(InitDamageType.OPEN_CHEST)) return;
         LivingEntity entity = event.getEntity();
-        if (source.getDirectEntity() instanceof ServerPlayer player && !(entity instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null)) {
+        if (source.getDirectEntity() instanceof ServerPlayer player && !(entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null)) {
             player.sendSystemMessage(source.getLocalizedDeathMessage(entity));
         }
     }
@@ -667,5 +670,20 @@ public class CommonEventHandler {
      */
     public static void handlerRegisterCommandsEvent(RegisterCommandsEvent event) {
         ChestCavityCommand.register(event.getDispatcher());
+    }
+
+    private static boolean wouldBlockDamage(LivingEntity entity, DamageSource source, float damage) {
+        ItemStack blockingItem = entity.getItemBlockingWith();
+        if (blockingItem == null || source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) {
+            return false;
+        }
+        BlocksAttacks blocks = blockingItem.get(DataComponents.BLOCKS_ATTACKS);
+        if (blocks == null) return false;
+        Vec3 sourcePosition = source.getSourcePosition();
+        if (sourcePosition == null) return false;
+        Vec3 offset = sourcePosition.subtract(entity.position());
+        Vec3 direction = new Vec3(offset.x, 0, offset.z).normalize();
+        Vec3 view = Vec3.directionFromRotation(0, entity.getYHeadRot());
+        return blocks.resolveBlockedDamage(source, damage, Math.acos(direction.dot(view))) > 0;
     }
 }

@@ -3,14 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:intersection",
+      "neoforge:ingredient_type": "neoforge:intersection",
       "children": [
-        {
-          "tag": "chestcavitybeyond:organs/spine"
-        },
-        {
-          "tag": "chestcavitybeyond:organs/bone"
-        }
+        "#chestcavitybeyond:organs/spine",
+        "#chestcavitybeyond:organs/bone"
       ]
     }
   ],

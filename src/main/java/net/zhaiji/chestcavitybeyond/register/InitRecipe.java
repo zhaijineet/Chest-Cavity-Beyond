@@ -1,8 +1,10 @@
 package net.zhaiji.chestcavitybeyond.register;
 
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.recipe.AlchemistGlandRecipe;
@@ -16,11 +18,15 @@ public class InitRecipe {
 
     public static final Supplier<RecipeSerializer<VenomGlandRecipe>> VENOM_GLAND = RECIPE_SERIALIZERS.register(
             "venom_gland",
-            () -> new SimpleCraftingRecipeSerializer<>(VenomGlandRecipe::new)
+            () -> unitSerializer(new VenomGlandRecipe())
     );
 
     public static final Supplier<RecipeSerializer<AlchemistGlandRecipe>> ALCHEMIST_GLAND = RECIPE_SERIALIZERS.register(
             "alchemist_gland",
-            () -> new SimpleCraftingRecipeSerializer<>(AlchemistGlandRecipe::new)
+            () -> unitSerializer(new AlchemistGlandRecipe())
     );
+
+    private static <T extends Recipe<?>> RecipeSerializer<T> unitSerializer(T recipe) {
+        return new RecipeSerializer<>(MapCodec.unit(recipe), StreamCodec.unit(recipe));
+    }
 }

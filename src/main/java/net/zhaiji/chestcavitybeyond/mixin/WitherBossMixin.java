@@ -26,7 +26,7 @@ public abstract class WitherBossMixin extends Monster {
             method = "dropCustomDeathLoot",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/boss/wither/WitherBoss;spawnAtLocation(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/entity/item/ItemEntity;"
+                    target = "Lnet/minecraft/world/entity/boss/wither/WitherBoss;spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/entity/item/ItemEntity;"
             ),
             cancellable = true
     )
